@@ -2,7 +2,7 @@
 tipo: readme
 estado: activo
 ---
-# latex-studio/ — LaTeX Studio, el entorno de escritura científica, y el compilador del .tex suelto (repo `scripts_for_latex`)
+# latex-studio/ — LaTeX Studio, el entorno de escritura científica, y el compilador del .tex suelto (repo `latex-studio`)
 
 <!-- suites:inicio -->
 Suites de esta carpeta (2); índice global en `meta/INDICE_SCRIPTS.md`. Patrón: M main · C config · L lib.

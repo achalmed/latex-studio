@@ -2,7 +2,7 @@
 tipo: guia_ia
 estado: activo
 ---
-# CLAUDE.md — latex-studio (repo `scripts_for_latex`)
+# CLAUDE.md — latex-studio (repo `latex-studio`)
 
 LaTeX Studio: el entorno de escritura científica (`studio/`, QML + Kirigami sobre `gui-comun` 2.x, familia de los
 studios) y el compilador del `.tex` suelto (`script_compilar_latex/`, alias `compilar`). Léase antes: `README.md`,

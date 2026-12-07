@@ -46,8 +46,8 @@ de GitHub no cambia (plan de conversión, C7). Los consumidores leen la carpeta 
 Propuesta aprobada por el autor (`meta/programa/08-mantenimiento/familia-studios-2026-10-31.md`): el repo es un
 proyecto independiente de la familia de los studios (Filesystem, Git, Quarto, Raphi). Renombre con
 `core/renombrar.py` (etiqueta, respaldo y `UNDO.sh` en `$RESPALDOS_DIR/renombres/2026-10-31-scripts-latex-a-latex-studio/`);
-el remoto sigue siendo `scripts_for_latex` y `SCRIPTS_LATEX` sigue siendo el nombre de la variable (contrato de
-`core`): solo cambió su valor. La ventana (`studio/`, con el marco común `gui_comun` y acento rosa) no compila por su
+el remoto seguía siendo `scripts_for_latex` (**superado por §1.27**: desde el 2026-12-06 es `latex-studio`) y
+`SCRIPTS_LATEX` sigue siendo el nombre de la variable (contrato de `core`): solo cambió su valor. La ventana (`studio/`, con el marco común `gui_comun` y acento rosa) no compila por su
 cuenta: arma la orden de `script_compilar_latex` y lee el `.log` para mostrar cada error y aviso con su línea; la CLI
 y su interfaz para `docencia` no cambian. «Recompilar al guardar» lo hace la ventana (con `QFileSystemWatcher`),
 porque el `-w` de la CLI necesita `inotifywait`.
@@ -417,6 +417,14 @@ página, escalado con el zoom del visor. Fuera: seleccionar a través de varias 
   editor: `KTextEditor` es QtWidgets (fuera de la familia, regla de `gui-comun`) y un editor propio sobre `QQuickPaintedItem`
   es un proyecto en sí. **Recomendación al autor**: dejarlas fuera mientras el editor sea un `TextArea`; si se echan de
   menos, «Abrir en el editor externo» (Kate) las da para ese archivo.
+
+### §1.27 El remoto de GitHub pasa a `latex-studio` (2026-12-06)
+
+Aprobado por el autor: el nombre de GitHub debe decir el nombre real del proyecto. `gh repo rename`,
+`origin` reapuntado y `meta/workspace.yml` al día; GitHub redirige las URL viejas, así que un clon
+anterior sigue funcionando. Supera la parte de §1.5 y §1.6 que daba el remoto por intocable (venía del
+C7 del plan de conversión, que no abría cambios de remoto). `SCRIPTS_LATEX` no cambia: `core/env.sh`
+resuelve por ruta y no conoce nombres de GitHub, que es lo que hace barato este renombre.
 
 ### §2.1 LuaLaTeX + Biber es el motor normativo (2026-09-20)
 
