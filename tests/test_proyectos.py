@@ -485,3 +485,38 @@ def test_inclusiones_con_macros_en_la_ruta_y_ordenes_propias(tmp_path):
     d = pr.analizar_tex((tmp_path / "cv.tex").read_text())
     assert d["macros"] == {"perfil": "a"} and d["envolturas"] == ["inputAnexos"]
     assert pr.rutas_con_macros("perfiles/\\perfil", {"perfil": "b"}, tmp_path) == ["perfiles/b", "perfiles/a"]
+
+
+def test_capitulo_sin_tex_root_abre_el_principal_que_lo_incluye(tmp_path):
+    """El tercer camino de `proyecto_de` (2026-12-07): un archivo incluido que no tiene `\\documentclass` ni
+    `% !TEX root` abre el principal que lo incluye. Es el caso de un capítulo de un marco (`content/*.tex` de
+    `escritura`), y el que impedía compilar desde TeXstudio estando en el cuerpo y no en el maestro."""
+    (tmp_path / "content").mkdir()
+    (tmp_path / "ensayo.tex").write_text(
+        "\\documentclass{article}\n\\begin{document}\n\\input{content/cuerpo.tex}\n\\end{document}\n")
+    (tmp_path / "content" / "cuerpo.tex").write_text("\\section{Cuerpo}\n")
+    (tmp_path / "content" / "huerfano.tex").write_text("\\section{A nadie le importo}\n")
+    assert pr.proyecto_de(tmp_path / "content" / "cuerpo.tex").nombre == "ensayo.tex"
+    # un .tex que ningún principal incluye sigue sin ser proyecto: la pertenencia se CONFIRMA, no se supone por vecindad
+    assert pr.proyecto_de(tmp_path / "content" / "huerfano.tex") is None
+
+
+def test_entre_dos_principales_del_mismo_cuerpo_gana_el_que_se_llama_como_su_clase(tmp_path):
+    """Un mismo cuerpo puede tener más de un maestro: las plantillas de `escritura` traen `<documento>-editorial.tex`,
+    que solo cambia una opción de la clase. Gana el que se llama como su clase, no el primero del alfabeto."""
+    (tmp_path / "content").mkdir()
+    (tmp_path / "content" / "cuerpo.tex").write_text("\\section{Cuerpo}\n")
+    for nombre in ("ensayo.tex", "ensayo-editorial.tex", "aaa-variante.tex"):
+        (tmp_path / nombre).write_text(
+            "\\documentclass{ensayo}\n\\begin{document}\n\\input{content/cuerpo.tex}\n\\end{document}\n")
+    assert pr.principal_que_incluye(tmp_path / "content" / "cuerpo.tex", pr.Cache()).name == "ensayo.tex"
+    # y abrir la variante compila la variante: también es un principal
+    assert pr.proyecto_de(tmp_path / "ensayo-editorial.tex").nombre == "ensayo-editorial.tex"
+
+
+def test_capitulos_de_la_muestra_abren_su_principal(muestra):
+    """Los capítulos de `studio/ejemplo/proyectos/tesis-multiarchivo/` no declaran raíz y su comentario dice que no son
+    proyectos: antes `proyecto_de` devolvía None sobre ellos."""
+    base = Path(muestra) / "tesis-multiarchivo" / "capitulos"
+    for cap in ("introduccion.tex", "metodo.tex"):
+        assert pr.proyecto_de(base / cap).nombre == "principal.tex"

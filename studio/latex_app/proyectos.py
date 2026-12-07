@@ -26,6 +26,8 @@ PROFUNDIDAD = 12                             # el máximo de los ajustes: ~/Docu
 CARPETAS_SALTADAS = {"node_modules", "_site", "_freeze", ".quarto", "site_libs", ".build", "build", "__pycache__"}
 LIMITE_LECTURA = 512 * 1024                  # un .tex más grande (tablas generadas) se lee hasta aquí
 VERSION_CACHE = 6                            # 6: macros, envolturas de \input y sus llamadas (2026-11-10)
+ALTURA_PRINCIPAL = 3                         # cuántas carpetas sube `principal_que_incluye` buscando el maestro de un
+                                             # archivo incluido: basta para content/, capitulos/, secciones/anexos/
 
 CATEGORIAS = ("Escritura académica", "Tesis y trabajos de investigación", "Artículos científicos",
               "Documentos legislativos", "Documentos institucionales", "Docencia y evaluaciones", "Publicaciones (Quarto)",
@@ -1030,9 +1032,46 @@ def detectar(raices: list[tuple[str, Path]] | list[Path], profundidad: int = PRO
     return proyectos
 
 
+def principal_que_incluye(tex: Path, cache: Cache, tope: int = ALTURA_PRINCIPAL) -> Path | None:
+    """El documento principal que incluye a `tex`: se busca en su carpeta y en las de encima, y se CONFIRMA resolviendo
+    las inclusiones del candidato, de modo que un principal vecino que no lo incluya nunca se elija por cercanía.
+
+    Es el tercer camino de `proyecto_de`, y el que necesita un capítulo de un marco: `content/03-argumento.tex` no
+    tiene `\\documentclass` ni `% !TEX root`, pero el maestro de su carpeta lo trae con `\\input`.
+
+    Un mismo cuerpo puede tener más de un maestro (una variante que solo cambia una opción de la clase, como el
+    `<documento>-editorial.tex` que traen las plantillas de `escritura`). Entre los confirmados de una misma carpeta
+    gana el principal, por `_orden_principal`; nunca el primero por orden alfabético."""
+    tex = tex.resolve()
+    for carpeta in _ancestros(tex.parent, tope=tope):
+        confirmados: list[Path] = []
+        for candidato in sorted(carpeta.glob("*.tex")):
+            if candidato.resolve() == tex:
+                continue
+            datos = cache.tex(candidato)
+            if not datos["clase"] or datos["clase"] == "subfiles" or datos["magicos"].get("TEX ROOT"):
+                continue
+            incluidos, _faltan, _analisis = resolver_inclusiones(candidato, cache)
+            if any(a.resolve() == tex for a in incluidos):
+                confirmados.append(candidato)
+        if confirmados:
+            return min(confirmados, key=lambda c: _orden_principal(c, cache))
+    return None
+
+
+def _orden_principal(tex: Path, cache: Cache) -> tuple[int, int, str]:
+    """Con qué criterio se prefiere un maestro sobre otro que incluye el mismo cuerpo. Primero el que se llama como su
+    clase (`ensayo.tex` de `\\documentclass{ensayo}`), que es la convención de los marcos del espacio y deja fuera a
+    `ensayo-editorial.tex`; después el nombre más corto, que es la base de una familia de variantes
+    (`tesis.tex` antes que `tesis-resumen.tex`); y a igualdad, el alfabético, para que la elección sea estable."""
+    tallo = tex.stem
+    clase = cache.tex(tex)["clase"] or ""
+    return (0 if tallo == clase else 1, len(tallo), tallo)
+
+
 def proyecto_de(tex: Path, cache: Cache | None = None, raiz: Path | None = None) -> Proyecto | None:
     """El proyecto de un `.tex` abierto suelto (Ctrl+O): si es un principal, el suyo; si declara `% !TEX root`, el de
-    esa raíz; si no tiene clase, None."""
+    esa raíz; si es un archivo incluido, el del principal que lo incluye; si nada de eso, None."""
     cache = cache or Cache()
     tex = Path(tex).expanduser().resolve()
     if not tex.is_file():
@@ -1044,6 +1083,9 @@ def proyecto_de(tex: Path, cache: Cache | None = None, raiz: Path | None = None)
         if destino and destino != tex:
             return proyecto_de(destino, cache, raiz)
     if not datos["clase"] or datos["clase"] == "subfiles":
+        padre = principal_que_incluye(tex, cache)
+        if padre is not None and padre.resolve() != tex:
+            return proyecto_de(padre, cache, raiz)
         return None
     p = construir(tex, raiz or tex.parent, cache)
     return leer_estado(p, cache)

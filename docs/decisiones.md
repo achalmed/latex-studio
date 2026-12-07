@@ -426,6 +426,31 @@ anterior sigue funcionando. Supera la parte de §1.5 y §1.6 que daba el remoto 
 C7 del plan de conversión, que no abría cambios de remoto). `SCRIPTS_LATEX` no cambia: `core/env.sh`
 resuelve por ruta y no conoce nombres de GitHub, que es lo que hace barato este renombre.
 
+### §1.28 El tercer camino al documento principal: el que incluye al archivo (2026-12-07)
+
+`compilar.py` prometía en su documentación tres caminos para hallar el principal de un `.tex`: que lo
+sea, que declare `% !TEX root`, o **el que lo incluye**. `proyecto_de` solo implementaba los dos
+primeros y devolvía `None` en el tercero, así que compilar desde TeXstudio estando en un
+componente del cuerpo de un ensayo de `escritura` (su carpeta content/, no el maestro) fallaba con «no tiene \documentclass ni declara
+% !TEX root», mientras que desde el maestro funcionaba. La ventana no lo notaba porque su `abrir`
+buscaba antes en la lista de proyectos ya detectados; `compilar.py` no tiene esa lista.
+
+`principal_que_incluye` cierra el camino: busca en la carpeta del archivo y en las de encima
+(`ALTURA_PRINCIPAL = 3`, que cubre un nivel como content/, capitulos/ o secciones/anexos/) y **confirma** cada
+candidato resolviendo sus inclusiones. Se confirma y no se supone por vecindad porque elegir el
+principal de al lado es justo el error que documenta `escritura/scripts/lib/env.sh`: un proyecto que
+resuelve el archivo de otro da un `Undefined control sequence` a mil líneas del origen.
+
+Cuando un mismo cuerpo tiene dos principales —las plantillas de `escritura` traen
+`<documento>-editorial.tex`, que solo cambia una opción de la clase— el desempate es `_orden_principal`:
+primero el que se llama como su clase (`ensayo.tex` de `\documentclass{ensayo}`, la convención que
+`escritura/proyecto/esquema.py` fija para sus maestros), después el nombre más corto, que es la base de
+una familia de variantes, y a igualdad el alfabético, para que la elección sea estable. No es saber de
+un marco: es una preferencia genérica que no se dispara cuando el maestro se llama `main.tex`.
+
+La rama de `subfiles` gana lo mismo de paso: un `subfile` tiene clase pero su raíz es otra, y antes
+también devolvía `None`.
+
 ### §2.1 LuaLaTeX + Biber es el motor normativo (2026-09-20)
 
 Regla 7 del `CLAUDE.md` raíz. Ningún ejemplo ni valor nuevo se escribe para pdflatex o xelatex, que
