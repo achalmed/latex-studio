@@ -35,6 +35,8 @@ trae clases ni plantillas (eso es `estilos-visuales`). Quién la llama por códi
 
 ![LaTeX Studio, vista Escritura (Lliphi Oscuro): el proyecto de muestra con el editor, el PDF y la marca de SyncTeX](docs/figuras/latex-studio-oscuro.png)
 
+Todas las capturas del proyecto, en [docs/capturas.md](docs/capturas.md).
+
 ## Uso
 
 ```bash
