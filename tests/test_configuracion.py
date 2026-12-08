@@ -21,8 +21,12 @@ documentos:
       - titulo: Datos
         campos:
           - {clave: curso, etiqueta: Curso, tipo: texto, destino: {orden: '\curso'}}
-          - {clave: docente, etiqueta: Docente, tipo: texto, destino: {orden: '\docente'}}
-          - {clave: titulo, etiqueta: Título, tipo: texto, destino: {orden: '\setmeta', clave: titulo, archivo: metadata.tex}}
+          - {clave: docente, etiqueta: Docente, tipo: texto, destino: {orden: '\docente'},
+             heredado_de: {campo: tema, archivo: 'capas/{valor}/identidad.tex'}}
+          - {clave: titulo, etiqueta: Título, tipo: texto, destino: {orden: '\setmeta', clave: titulo, archivo: metadata.tex},
+             heredado_de: {campo: tema, archivo: 'capas/{valor}/identidad.tex'}}
+          - {clave: curso_heredable, etiqueta: Curso, tipo: texto, destino: {orden: '\curso'},
+             heredado_de: {campo: tema, archivo: 'capas/{valor}/identidad.tex'}}
       - titulo: Presentación
         campos:
           - {clave: nivel, etiqueta: Nivel, tipo: interruptor, omision: true, destino: {lista: '\configuracion', clave: nivel}}
@@ -214,3 +218,63 @@ def test_metadatos_del_documento_antes_de_la_clase():
     assert anidado.startswith("\\DocumentMetadata{testphase={phase-III,math}, tagging=on}\n")
     comentado = "% \\DocumentMetadata{tagging=on}\n\\documentclass{x}\n"
     assert c.leer(comentado, tag, "opcion") is None
+
+
+# --------------------------------------------------------------- valores heredados de una capa del marco (§3.1)
+
+CAPA = "\\docente{Dra. Heredada}\n\\setmeta{titulo}{T\\'itulo de la capa}\n"
+
+
+@pytest.fixture
+def marco_con_capa(marco):
+    """El marco de muestra con una capa `capas/claro/`, la que elige el campo `tema` del documento."""
+    capa = cf.raiz_de_esquema(cf.buscar_esquema(marco)) / "capas" / "claro"
+    capa.mkdir(parents=True)
+    (capa / "identidad.tex").write_text(CAPA, encoding="utf-8")
+    return marco
+
+
+def test_la_raiz_del_marco_es_la_carpeta_sobre_el_esquema(marco):
+    esquema = cf.buscar_esquema(marco)
+    assert esquema.parent.name == "config"
+    assert cf.raiz_de_esquema(esquema) == esquema.parent.parent          # <raiz>/config/latex-studio.yml
+
+
+def test_un_campo_vacio_ensena_el_valor_que_le_da_la_capa_y_de_quien_viene(marco_con_capa):
+    c = cf.configuracion_de(marco_con_capa).campos()
+    assert c["docente"].valor == "" and c["docente"].heredado == "Dra. Heredada"
+    assert c["docente"].heredado_de == "claro"                           # el valor del campo `tema`
+    assert c["titulo"].heredado == "Título de la capa"                   # los acentos de LaTeX, resueltos
+    assert c["docente"].a_dict()["heredado"] == "Dra. Heredada"          # llega a la interfaz
+
+
+def test_lo_que_el_documento_escribe_no_hereda(marco_con_capa):
+    """`\\curso{Matemáticas III}` está en el documento: la capa no lo pisa ni se enseña."""
+    c = cf.configuracion_de(marco_con_capa).campos()
+    assert c["curso_heredable"].valor == "Matemáticas III"
+    assert c["curso_heredable"].heredado == "" and c["curso_heredable"].heredado_de == ""
+
+
+def test_sin_la_capa_en_disco_no_hay_heredado(marco):
+    c = cf.configuracion_de(marco).campos()                              # no se creó capas/claro/
+    assert c["docente"].valor == "" and c["docente"].heredado == ""
+
+
+def test_heredar_no_escribe_en_la_capa_ni_la_propone(marco_con_capa):
+    conf = cf.configuracion_de(marco_con_capa)
+    capa = cf.raiz_de_esquema(conf.esquema) / "capas" / "claro" / "identidad.tex"
+    antes = capa.read_text(encoding="utf-8")
+    cambios = cf.cambios(conf, {"docente": "Mg. Propio"})
+    assert [c.archivo for c in cambios] == [marco_con_capa]              # al documento, nunca a la capa
+    cf.aplicar(cambios)
+    assert capa.read_text(encoding="utf-8") == antes
+
+
+@pytest.mark.parametrize("crudo, limpio", [
+    (r"Facultad de Ciencias Econ\'omicas", "Facultad de Ciencias Económicas"),
+    (r"Ni\~no y Pe\~{n}a", "Niño y Peña"),
+    (r"Fran\c{c}ois", "François"),
+    ("Sin escapes", "Sin escapes"),
+])
+def test_los_acentos_de_latex_se_resuelven_para_ensenarlos(crudo, limpio):
+    assert cf.sin_escapes_latex(crudo) == limpio

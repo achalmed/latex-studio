@@ -72,6 +72,30 @@ Cualquier destino admite `archivo: metadata.tex` (relativo a la carpeta del prin
 archivo si existe y, si no, en el principal. Solo se toca el preámbulo (lo anterior a `\begin{document}`) y las
 líneas comentadas no cuentan.
 
+### 3.1 Valores heredados de una capa del marco (`heredado_de`)
+
+Un campo vacío no quiere decir que el documento no tenga ese valor: una capa del marco puede estar poniéndolo. En
+escritura, `\usaruniversidad{unsch}` carga el identidad.tex de universities/unsch/, que fija nombre, facultad, escuela,
+ciudad, país y logo; el documento los sustituye escribiendo su propio `\setmeta` **después** de esa orden. Sin
+enseñarlo, el diálogo muestra «Facultad» en blanco al lado de una portada que imprime una facultad, y el autor no
+sabe ni qué va a salir ni de dónde sale.
+
+Un campo lo declara así:
+
+```yaml
+- clave: facultad
+  etiqueta: Facultad
+  tipo: texto
+  destino: {orden: '\setmeta', clave: facultad, archivo: documento.config.tex}
+  heredado_de: {campo: seleccion_universidad, archivo: 'universities/{valor}/identidad.tex'}
+```
+
+`campo` es otro campo del mismo esquema: el que elige la capa (aquí el que lee `\usaruniversidad`). `archivo` es la
+ruta de la capa desde la **raíz del marco**, con `{valor}` sustituido por lo que ese campo tenga elegido. Dentro se
+busca la misma orden y clave del `destino`, y lo hallado se muestra como texto de fondo del campo, con los acentos
+de LaTeX resueltos (`Econ\'omicas` → `Económicas`). Solo se lee: la capa del marco no se escribe nunca, y el valor
+heredado se calcula solo cuando el documento no tiene escrito el suyo.
+
 ## 4. Cómo escribe LaTeX Studio
 
 Nunca escribe al cambiar un campo. «Aplicar» muestra primero la diferencia (archivo y líneas antes → después) y solo

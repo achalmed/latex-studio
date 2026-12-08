@@ -82,7 +82,11 @@ DialogoAjustes {
         FormCard.FormTextFieldDelegate {
             label: parent.campo.etiqueta
             text: parent.campo.valor === undefined || parent.campo.valor === null ? "" : String(parent.campo.valor)
-            placeholderText: parent.campo.ayuda || (parent.campo.tipo === "archivo" ? "ruta relativa al documento" : "vacío: no se escribe")
+            // Vacío no quiere decir sin valor: una capa del marco (la universidad) puede estar poniéndolo, y es lo
+            // que imprime el documento. El texto de fondo lo enseña y dice de quién viene; escribir aquí lo sustituye.
+            placeholderText: parent.campo.heredado
+                           ? parent.campo.heredado + "  ·  de " + parent.campo.heredado_de
+                           : parent.campo.ayuda || (parent.campo.tipo === "archivo" ? "ruta relativa al documento" : "vacío: no se escribe")
             onTextEdited: dialogo.c.fijar(parent.campo.clave, text)
         }
     }

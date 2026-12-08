@@ -451,6 +451,28 @@ un marco: es una preferencia genérica que no se dispara cuando el maestro se ll
 La rama de `subfiles` gana lo mismo de paso: un `subfile` tiene clase pero su raíz es otra, y antes
 también devolvía `None`.
 
+### §1.29 Un campo vacío enseña el valor que le da la capa del marco (2026-12-07)
+
+«Configurar el documento» leía cada campo solo en los archivos del documento. Donde el valor lo pone una
+capa del marco, el campo salía en blanco: en `escritura`, un ensayo con `\usaruniversidad{unsch}` mostraba
+«Facultad» vacía al lado de una portada que imprimía «Facultad de Ciencias Económicas, Administrativas y
+Contables», que el identidad.tex de universities/unsch/ fija por omisión. El autor no sabía ni qué iba a salir
+ni de dónde salía, y cambiar la facultad parecía no tener efecto.
+
+El campo lo declara el esquema, no la aplicación:
+`heredado_de: {campo: seleccion_universidad, archivo: 'universities/{valor}/identidad.tex'}` —«el valor está
+en ese archivo del marco, con la misma orden y clave de mi `destino`, y el nombre del archivo lo da el
+campo que elige la capa». LaTeX Studio resuelve `{valor}`, lee la capa desde la raíz del marco
+(`raiz_de_esquema`) y lo muestra como texto de fondo con los acentos de LaTeX resueltos
+(`Econ\'omicas` → `Económicas`), seguido de quién lo pone. Solo se lee: la capa del marco no se escribe
+nunca, y el heredado se calcula solo cuando el documento no tiene escrito el suyo.
+
+Es declarativo porque los seis marcos con esquema tienen capas distintas, y una aplicación que supiera de
+`universities/` sabría de `escritura`. El texto de fondo y no un mensaje bajo el campo: un
+`Kirigami.InlineMessage` por cada uno de los seis campos heredables sería un panel de banderas de colores,
+y lo heredado es precisamente lo que un texto de fondo significa —lo que vale si no escribes nada—. Cabe
+entero: el campo del diálogo da para unas 78 letras y el más largo de `unsch` ocupa 73.
+
 ### §2.1 LuaLaTeX + Biber es el motor normativo (2026-09-20)
 
 Regla 7 del `CLAUDE.md` raíz. Ningún ejemplo ni valor nuevo se escribe para pdflatex o xelatex, que

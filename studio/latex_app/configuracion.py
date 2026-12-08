@@ -54,11 +54,13 @@ class Campo:
     opciones: list = field(default_factory=list)
     valor: object = None            # el valor leído del documento (o la omisión)
     archivo: str = ""               # dónde vive (ruta absoluta)
+    heredado: str = ""              # lo que vale si el documento no lo escribe (de una capa del marco)
+    heredado_de: str = ""           # quién se lo da (la capa: «unsch»), para decirlo en la interfaz
 
     def a_dict(self) -> dict:
         return {"clave": self.clave, "etiqueta": self.etiqueta, "tipo": self.tipo, "ayuda": self.ayuda,
                 "opciones": list(self.opciones), "valor": self.valor, "archivo": self.archivo,
-                "omision": self.omision}
+                "omision": self.omision, "heredado": self.heredado, "heredado_de": self.heredado_de}
 
 
 @dataclass
@@ -112,6 +114,71 @@ def buscar_esquema(principal: Path) -> Path | None:
             break
         carpeta = carpeta.parent
     return None
+
+
+def raiz_de_esquema(esquema: Path) -> Path:
+    """La carpeta desde la que `buscar_esquema` halló el archivo: la raíz del marco. De ahí cuelgan las capas
+    (`universities/<id>/…`) a las que un campo puede heredar su valor."""
+    esquema = Path(esquema).resolve()
+    for nombre in sorted(NOMBRES_ESQUEMA, key=lambda n: -len(Path(n).parts)):
+        partes = Path(nombre).parts
+        if esquema.parts[-len(partes):] == partes:
+            return esquema.parents[len(partes) - 1]
+    return esquema.parent
+
+
+#: Los acentos de LaTeX, solo para ENSEÑAR un valor heredado (`Econ\'omicas` → `Económicas`). No se escribe
+#: nada con esto: el archivo del marco se lee, nunca se toca.
+_ESCAPES = {"'": "́", "`": "̀", "^": "̂", '"': "̈", "~": "̃", "=": "̄", ".": "̇", "c": "̧", "v": "̌", "u": "̆"}
+_ESCAPE_RE = re.compile(r"\\([`'^\"~=.]|(?:c|v|u)(?=[{\s]))\s*\{?([A-Za-z])\}?")
+
+
+def sin_escapes_latex(texto: str) -> str:
+    """El texto con los acentos de LaTeX resueltos y las llaves sueltas fuera, para mostrarlo."""
+    import unicodedata
+    salida = _ESCAPE_RE.sub(lambda m: unicodedata.normalize("NFC", m.group(2) + _ESCAPES[m.group(1)]), texto)
+    return salida.replace("{", "").replace("}", "").replace("~", " ").strip()
+
+
+def _valor_declarado(clave: str, crudo: list, principal: Path, cache: dict) -> str:
+    """El valor que otro campo del esquema tiene escrito en el documento (sin depender del orden de lectura)."""
+    for sec in crudo:
+        for c in sec.get("campos") or []:
+            if str(c.get("clave")) != clave:
+                continue
+            destino = dict(c["destino"])
+            archivo = _archivo_de(principal, destino)
+            if archivo not in cache:
+                try:
+                    cache[archivo] = archivo.read_text(encoding="utf-8", errors="replace")
+                except OSError:
+                    return ""
+            return str(leer(cache[archivo], destino, str(c.get("tipo", "texto")), None) or "")
+    return ""
+
+
+def _heredado(regla: dict, esquema: Path | None, crudo: list, principal: Path, destino: dict, tipo: str,
+              cache: dict) -> tuple[str, str]:
+    """Lo que el campo vale cuando el documento no lo escribe, porque se lo da una capa del marco.
+
+    La regla la declara el esquema: `heredado_de: {campo: seleccion_universidad, archivo: universities/{valor}/identidad.tex}`
+    — «el valor está en ese archivo del marco, con la misma orden y clave que este campo, y el nombre del archivo
+    sale de lo que tenga elegido el campo `seleccion_universidad`». Devuelve (valor, de quién) o ("", "")."""
+    if not esquema or "orden" not in destino:
+        return "", ""
+    capa = _valor_declarado(str(regla.get("campo", "")), crudo, principal, cache)
+    if not capa:
+        return "", ""
+    ruta = raiz_de_esquema(esquema) / str(regla.get("archivo", "")).replace("{valor}", capa)
+    if not ruta.is_file():
+        return "", ""
+    if ruta not in cache:
+        try:
+            cache[ruta] = ruta.read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            return "", ""
+    valor = leer(cache[ruta], destino, tipo, None)
+    return (sin_escapes_latex(str(valor)), capa) if valor else ("", "")
 
 
 def cargar_esquema(ruta: Path) -> dict:
@@ -515,9 +582,15 @@ def configuracion_de(principal: Path, clase: str | None = None, rutas: list[Path
                 valor = _como_bool(valor, c.get("omision"))
             elif valor is None:
                 valor = ""
+            # Lo que el documento NO escribe puede venirle de una capa del marco (la universidad fija facultad y
+            # escuela). Enseñarlo evita la trampa: un campo vacío al lado de una portada que sí imprime algo.
+            heredado, heredado_de = "", ""
+            if not valor and isinstance(c.get("heredado_de"), dict):
+                heredado, heredado_de = _heredado(c["heredado_de"], esquema, crudo, principal, destino, tipo, cache)
             s.campos.append(Campo(clave=str(c["clave"]), etiqueta=str(c.get("etiqueta", c["clave"])), tipo=tipo,
                                   destino=destino, ayuda=str(c.get("ayuda", "")), omision=c.get("omision"),
-                                  opciones=opciones, valor=valor, archivo=str(archivo)))
+                                  opciones=opciones, valor=valor, archivo=str(archivo),
+                                  heredado=heredado, heredado_de=heredado_de))
         secciones.append(s)
     return Configuracion(principal=principal, clase=clase or "", esquema=esquema, marco=marco, nombre=nombre,
                          secciones=secciones)
