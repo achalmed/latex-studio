@@ -26,6 +26,7 @@ from latex_app.controladores.ajustes import Ajustes
 from latex_app.controladores.compilacion import Compilacion
 from latex_app.controladores.configuracion import ConfiguracionDocumento
 from latex_app.controladores.ayuda import AyudaParte
+from latex_app.controladores.escritura import EscrituraLatex
 from latex_app.controladores.entrega import AntesDeEntregar
 from latex_app.controladores.matriz import MatrizProyecto
 from latex_app.controladores.plantillas import PlantillasMarco
@@ -35,7 +36,13 @@ from latex_app.controladores.datos import DatosProyecto
 from latex_app.controladores.miniaturas import Miniaturas
 from latex_app.controladores.nuevo import NuevoDocumento
 from latex_app.controladores.sincronizacion import Sincronizacion
+from gui_comun.acciones_edicion import MenuEdicion, nombres_de, ordenes, registrar_edicion
+from gui_comun.busqueda import BusquedaArchivos
+from gui_comun.comprobacion import Comprobacion
 from gui_comun.editor import ControladorEditor
+from gui_comun.fragmentos import Fragmentos
+from gui_comun.simbolos import Simbolos
+from latex_app import edicion_latex, ordenes as tablas
 from latex_app.controladores.historial import Historial
 from latex_app.controladores.proyectos import Proyectos, cache_del_studio
 from latex_app.controladores.visor import Visor
@@ -46,7 +53,7 @@ RECURSOS_DIR = APP_DIR / "recursos"
 REPO = svc.REPO
 APP_ID = "latex-studio"
 NOMBRE = "LaTeX Studio"
-APP_VERSION = "3.0.0"
+APP_VERSION = "4.0.0"
 ORG_NAME = "EdisonAchalma"
 APP_NAME = "LatexStudio"              # el applicationName de QSettings de 1.x y 2.x: historial y recientes se conservan
 DESCRIPCION = ("El entorno de escritura científica del espacio de trabajo: detecta los proyectos LaTeX de las carpetas de "
@@ -264,6 +271,14 @@ def construir(app: Aplicacion, cache: Path | None = None) -> dict:
     plantillas = PlantillasMarco(proyectos, tareas, consola)     # las plantillas que ahorran tiempo (§15, §1.24)
     nuevo = NuevoDocumento(ajustes, proyectos, tareas, consola)  # «Nuevo documento»: lo que el marco sabe crear (§11, §1.20)
     miniaturas = Miniaturas(cache or cache_del_studio())   # la primera página de cada PDF (tarjetas y figuras, §1.17)
+    escritura = EscrituraLatex(proyectos, tareas, consola, ajustes, cache)   # definición, usos, texdoc, vista previa (§1.30)
+    comprobacion = Comprobacion(escritura.comprobar, consola)    # la sintaxis mientras se escribe (§1.30)
+    busqueda = BusquedaArchivos(escritura.archivos)              # «Buscar en todo el proyecto»
+    simbolos = Simbolos()
+    fragmentos = Fragmentos(tablas.FRAGMENTOS)
+    editor.registrarOperaciones({**edicion_latex.OPERACIONES, "fragmento.expandir": fragmentos.expandir})
+    editor.registrarOperaciones({"nueva_linea": edicion_latex.nueva_linea}, "LaTeX")
+    editor.fijarProsa(lambda definicion, texto: edicion_latex.prosa(texto) if definicion == "LaTeX" else texto)
     visor = Visor(cache=cache)
     sistema = Sistema(ajustes, consola)
     sincronizacion = Sincronizacion()
@@ -383,6 +398,36 @@ def construir(app: Aplicacion, cache: Path | None = None) -> dict:
     acciones.registrar("editar.completar", "&Completar", "code-context", "Ctrl+Space", "Editar", habilitada=False, al_disparar=pedir("completar"),
                        descripcion="Órdenes, entornos, \\ref de las \\label y \\cite de los .bib del proyecto")
     acciones.registrar("editar.comentar", "C&omentar o descomentar", "format-text-code", "Ctrl+T", "Editar", habilitada=False, al_disparar=pedir("comentar"))
+    editar = registrar_edicion(acciones, interfaz.pedir.emit)     # líneas, selección, marcadores, fragmentos… (gui-comun 4.5)
+    # --- LaTeX, Matemáticas, Tablas y Bibliografía (§1.30): las filas de `ordenes.py`, todas por la petición «operar»
+    def registrar(nombre, texto, icono, atajo, grupo, que, descripcion="", **datos):
+        acciones.registrar(nombre, texto, icono, atajo, grupo, habilitada=False, al_disparar=pedir(que, **datos), descripcion=descripcion)
+        return nombre
+    menu_latex = ordenes(acciones, interfaz.pedir.emit, tablas.LATEX, "LaTeX")
+    menu_entorno = ordenes(acciones, interfaz.pedir.emit, tablas.ENTORNO, "LaTeX")
+    menu_entorno.insert(1, registrar("latex.entorno_renombrar", "Ca&mbiar el entorno…", "edit-rename", "Ctrl+E", "LaTeX", "renombrar_entorno",
+                                     "El nombre en \\begin y en \\end a la vez"))
+    menu_entorno.append(registrar("latex.pegar_escapado", "&Pegar texto como LaTeX", "edit-paste", "Ctrl+Shift+V", "LaTeX", "pegar_escapado",
+                                  "Escapa %, &, _, #… de lo que copiaste de otra parte"))
+    menu_latex += ["|", ("E&ntorno y orden del cursor", menu_entorno), "|",
+                   registrar("latex.definicion", "Ir a la &definición", "go-jump-definition", "F3", "LaTeX", "definicion",
+                             "De \\ref a su \\label, de \\cite a su entrada, de \\input al archivo, de \\usepackage a su documentación"),
+                   registrar("latex.usos", "Buscar los &usos", "edit-find", "Shift+F3", "LaTeX", "usos", "De la etiqueta, la cita o la orden del cursor, en todo el proyecto"),
+                   registrar("latex.renombrar_etiqueta", "Cambiar el nombre de la eti&queta…", "tag-edit", "Ctrl+Alt+N", "LaTeX", "renombrar_etiqueta",
+                             "En su \\label y en todas sus referencias, en los archivos del proyecto; queda sin guardar"),
+                   "|", registrar("latex.previa", "&Vista previa de lo elegido", "view-preview", "Ctrl+Alt+V", "LaTeX", "previa",
+                                  "Compila solo la fórmula, la tabla o el párrafo elegido (o el entorno del cursor) con tu preámbulo"),
+                   registrar("latex.documentacion", "Docu&mentación de un paquete…", "help-contents", "Shift+F1", "LaTeX", "documentacion", "La instalada (texdoc)")]
+    menu_mate = ["mate.simbolos", "mate.matriz", "|"]
+    registrar("mate.simbolos", "&Símbolos", "character-set", "Ctrl+Alt+S", "Matemáticas", "simbolos", "El panel de símbolos, con búsqueda por nombre")
+    registrar("mate.matriz", "&Matriz…", "view-grid", "Ctrl+Alt+X", "Matemáticas", "matriz_formula", "Celda por celda, con sus delimitadores")
+    menu_mate += ordenes(acciones, interfaz.pedir.emit, tablas.MATEMATICAS, "Matemáticas")
+    menu_tablas = ordenes(acciones, interfaz.pedir.emit, tablas.TABLAS, "Tablas")
+    menu_tablas = [registrar("tabla.nueva", "&Tabla nueva…", "insert-table", None, "Tablas", "insertar", "Celda por celda, con booktabs", tipo="tabla"), "|"] + menu_tablas
+    menu_bib = [("&Citar", ordenes(acciones, interfaz.pedir.emit, tablas.CITAR, "Bibliografía")),
+                ("&Entrada nueva", ordenes(acciones, interfaz.pedir.emit, tablas.ENTRADAS, "Bibliografía")), "|"]
+    menu_bib += ordenes(acciones, interfaz.pedir.emit, tablas.LIMPIAR_BIB, "Bibliografía")
+    escribir = MenuEdicion([], nombres_de(menu_latex + menu_mate + menu_tablas + menu_bib))
     # --- Ver
     for i, (nombre, texto, icono) in enumerate(VISTAS, start=1):
         acciones.registrar(f"ver.{nombre}", f"&{i} {texto}", icono, f"Ctrl+{i}", "Ver", marcable=True,
@@ -421,6 +466,11 @@ def construir(app: Aplicacion, cache: Path | None = None) -> dict:
     acciones.registrar("compilar.dependencias", "Revisar &dependencias", "tools-check-spelling", "Ctrl+Shift+D", "Compilar", habilitada=False,
                        al_disparar=lambda *_: compilacion.revisarDependencias(""), operacion="lectura", descripcion="Clase, paquetes, archivos y programas que faltan (solo lee)")
     acciones.registrar("compilar.siguiente", "Siguiente &problema", "go-next", "F8", "Compilar", habilitada=False, al_disparar=compilacion.siguiente)
+    acciones.registrar("compilar.anterior", "Problema a&nterior", "go-previous", "Shift+F8", "Compilar", habilitada=False, al_disparar=compilacion.anterior)
+    acciones.registrar("comprobar.siguiente", "Siguiente &aviso de la comprobación", "go-next", "Ctrl+F8", "Compilar", habilitada=False,
+                       al_disparar=pedir("comprobacion_vecina", paso=1), descripcion="Lo que la comprobación de sintaxis encontró sin compilar")
+    acciones.registrar("comprobar.anterior", "Aviso anterior de la comprobación", "go-previous", "Ctrl+Shift+F8", "Compilar", habilitada=False,
+                       al_disparar=pedir("comprobacion_vecina", paso=-1))
     acciones.registrar("compilar.al_guardar", "Compilar al &guardar", "view-refresh", None, "Compilar", marcable=True, marcada=ajustes.compilarAlGuardar,
                        al_disparar=lambda marcada: setattr(ajustes, "compilarAlGuardar", bool(marcada)))
     acciones.registrar("synctex.pdf", "Ir al &PDF (SyncTeX)", "go-next-view", "Ctrl+Alt+J", "Compilar", habilitada=False, al_disparar=pedir("synctex"),
@@ -438,11 +488,15 @@ def construir(app: Aplicacion, cache: Path | None = None) -> dict:
         ("&Archivo", ["archivo.nuevo", "archivo.abrir", "archivo.carpetas", "archivo.anadir_carpeta", "proyectos.detectar", "|", "archivo.guardar", "archivo.guardar_como", "archivo.guardar_todo",
                       "archivo.cerrar", "proyecto.cerrar", "|", "escritorio.pdf", "escritorio.dolphin", "escritorio.carpeta", "escritorio.terminal",
                       "escritorio.copiar", "escritorio.editor", "archivo.texstudio", "|", "archivo.salir"]),
-        ("&Editar", ["editar.buscar", "editar.reemplazar", "editar.ir_linea", "|", "editar.completar", "editar.comentar"]),
+        ("&Editar", ["editar.buscar", "editar.reemplazar", "editar.ir_linea", "|", "editar.completar", "editar.comentar", "|", *editar.elementos]),
+        ("&LaTeX", menu_latex),
+        ("&Matemáticas", menu_mate),
+        ("&Tablas", menu_tablas),
+        ("&Bibliografía", menu_bib),
         ("&Ver", ["ver.proyectos", "ver.escritura", "|", "ventana.navegacion", "ver.okular", "ver.pdf", "ventana.inferior", "|",
                   "ver.acercar", "ver.alejar", "ver.ajustar", "|", "ventana.pantalla_completa"]),
         ("&Compilar", ["compilar.compilar", "compilar.reconstruir", "compilar.borrador", "compilar.simular", "compilar.cancelar", "|", "compilar.seleccion", "|",
-                       "compilar.siguiente", "synctex.pdf", "|", "compilar.dependencias", "compilar.limpiar", "|", "compilar.al_guardar", "historial.vaciar"]),
+                       "compilar.siguiente", "compilar.anterior", "comprobar.siguiente", "comprobar.anterior", "synctex.pdf", "|", "compilar.dependencias", "compilar.limpiar", "|", "compilar.al_guardar", "historial.vaciar"]),
         ("&Herramientas", ["documento.configurar", "escritura.ayuda_ia", "escritura.entrega", "escritura.autoevaluar", "|", "escritura.matriz",
                            "escritura.pregunta", "escritura.revisar", "escritura.plantillas", "|", "texstudio.configurar", "okular.configurar", "|", "ventana.paleta"]),
         ("A&justes", ["app.ajustes"]),
@@ -475,6 +529,13 @@ def construir(app: Aplicacion, cache: Path | None = None) -> dict:
         acciones.habilitar("compilar.cancelar", ocupado or compilacion.enCola > 0)
         acciones.habilitar("compilar.seleccion", proyectos.total > 0)
         acciones.habilitar("compilar.siguiente", compilacion.nProblemas > 0)
+        acciones.habilitar("compilar.anterior", compilacion.nProblemas > 0)
+        for nombre in ("comprobar.siguiente", "comprobar.anterior"):
+            acciones.habilitar(nombre, hay_archivo and comprobacion.total > 0)
+        editar.habilitar(acciones, hay_archivo)
+        escribir.habilitar(acciones, hay_archivo)
+        acciones.habilitar("editar.atras", editor.hayAtras)
+        acciones.habilitar("editar.adelante", editor.hayAdelante)
         acciones.habilitar("synctex.pdf", hay_archivo and bool(p and p.pdf))
         acciones.habilitar("escritorio.pdf", bool(p and p.pdf))
         acciones.habilitar("ver.okular", bool(p and p.pdf) and sistema.hayOkular)
@@ -505,7 +566,8 @@ def construir(app: Aplicacion, cache: Path | None = None) -> dict:
 
     for senal in (proyectos.cambiado, proyectos.abiertoCambiado, editor.cambiado, editor.actualCambiado, compilacion.cambiado,
                   compilacion.problemasCambiados, interfaz.vistaCambiada, ajustes.cambiado, visor.zoomCambiado, historial.cambiado,
-                  ayuda.cambiado, entrega.cambiado, matriz.cambiado, revisor.cambiado, plantillas.cambiado):
+                  ayuda.cambiado, entrega.cambiado, matriz.cambiado, revisor.cambiado, plantillas.cambiado,
+                  comprobacion.cambiado, editor.recorridoCambiado):
         senal.connect(disponibilidad)
 
     # ------------------------------------------------- lo que encadena a los controladores
@@ -601,6 +663,7 @@ def construir(app: Aplicacion, cache: Path | None = None) -> dict:
     piezas = dict(consola=consola, tareas=tareas, interfaz=interfaz, ajustes=ajustes, historial=historial, proyectos=proyectos,
                   editor=editor, compilacion=compilacion, visor=visor, sistema=sistema, acciones=acciones, nuevo=nuevo,
                   configuracion=configuracion, sincronizacion=sincronizacion, servidor=servidor, datos=datos, miniaturas=miniaturas, biblioteca=biblioteca,
+                  escritura=escritura, comprobacion=comprobacion, busqueda=busqueda, simbolos=simbolos, fragmentos=fragmentos,
                   ayuda=ayuda, entrega=entrega, matriz=matriz, revisor=revisor, plantillas=plantillas)
     for nombre, objeto in piezas.items():
         app.exponer(nombre, objeto)

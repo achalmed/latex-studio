@@ -25,6 +25,8 @@ QQC2.Control {
     signal citar(string clave)
     signal insertarDatos(string texto)                 // una figura, tabla o cifra del paquete en el cursor
     signal insertarFigura(var figura)                  // una figura con texto alternativo obligatorio (insertarAlt; §1.22, C8.3)
+    signal insertarSimbolo(string orden)               // una plantilla (el cursor, en `%|`)
+    function mostrarPestana(i) { pestanas.currentIndex = i }
     signal actualizarDatos()                           // «Actualizar» de la pestaña Datos (la ventana confirma)
 
     Kirigami.Theme.colorSet: Kirigami.Theme.View
@@ -91,7 +93,7 @@ QQC2.Control {
                 Layout.bottomMargin: Kirigami.Units.smallSpacing
                 titulo: "Barra lateral"
                 compacto: true
-                opciones: [{ clave: "0", texto: "Archivos" }, { clave: "1", texto: "Esquema" }, { clave: "2", texto: "Citas" }, { clave: "3", texto: "Datos" }]
+                opciones: [{ clave: "0", texto: "Archivos" }, { clave: "1", texto: "Esquema" }, { clave: "2", texto: "Citas" }, { clave: "3", texto: "Datos" }, { clave: "4", texto: "Símbolos" }]
                 actual: String(currentIndex)
                 onElegida: clave => currentIndex = Number(clave)
             }
@@ -504,6 +506,9 @@ QQC2.Control {
                         }
                     }
                 }
+
+                // los símbolos matemáticos (§1.30; PanelSimbolos de gui-comun 4.5)
+                PanelSimbolos { controlador: studio.simbolos; onElegido: orden => raiz.insertarSimbolo(orden) }
             }
         }
     }

@@ -23,6 +23,8 @@ QQC2.SplitView {
         return null
     }
     function abrir(ruta, linea) {
+        const antes = editorActual
+        if (antes && antes.ruta !== ruta) studio.editor.anotarLugar(antes.ruta, antes.lineaActual)     // para volver (Alt+←)
         const i = studio.editor.abrir(ruta)
         if (i < 0) return
         Qt.callLater(() => { const e = editorDe(ruta); if (e && linea > 0) e.irALinea(linea, 0); else if (e) e.area.forceActiveFocus() })
@@ -139,6 +141,14 @@ QQC2.SplitView {
                     ajustarLineas: studio.ajustes.ajustarLineas
                     revisarOrtografia: studio.ajustes.revisarOrtografia
                     tamanoLetra: studio.ajustes.tamanoLetra
+                    autocierre: studio.ajustes.autocierre
+                    cierresExtra: definicion === "LaTeX" ? "$" : ""
+                    autosangria: studio.ajustes.autosangria
+                    resaltarLinea: studio.ajustes.resaltarCursor
+                    resaltarPareja: studio.ajustes.resaltarCursor
+                    conMarcadores: true
+                    avisos: studio.ajustes.comprobarAlEscribir && studio.comprobacion.ruta === ruta ? studio.comprobacion.lineas : ({})
+                    onZoomPedido: paso => raiz.zoom(paso)
                     completar: raiz.completarLatex
                     disparaCompletado: raiz.disparaLatex
                     Component.onCompleted: cargar()
@@ -217,6 +227,18 @@ QQC2.SplitView {
                     QQC2.ToolTip.visible: zonaPalabras.hovered
                     HoverHandler { id: zonaPalabras }
                 }
+                QQC2.ToolButton {                       // la comprobación de sintaxis: cuántos hallazgos; un clic va al siguiente
+                    readonly property int n: studio.comprobacion.total
+                    visible: studio.ajustes.comprobarAlEscribir && studio.comprobacion.ruta !== "" && n > 0
+                    text: n + (n === 1 ? " aviso" : " avisos")
+                    icon.name: studio.comprobacion.errores > 0 ? "data-error" : "data-warning"
+                    font: Kirigami.Theme.smallFont
+                    padding: 0
+                    onClicked: ventana.accion("comprobar.siguiente").disparar()
+                    QQC2.ToolTip.text: "Lo que se ve sin compilar; un clic va al siguiente (Ctrl+F8)"
+                    QQC2.ToolTip.visible: hovered
+                    QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
+                }
                 QQC2.Label {
                     Layout.fillWidth: true
                     text: raiz.editorActual ? raiz.editorActual.ruta : ""
@@ -250,17 +272,32 @@ QQC2.SplitView {
     }
 
     function buscar(reemplazar) { busqueda.abrir(reemplazar) }
+    // el tamaño de letra del editor (Ctrl++, Ctrl+−, Ctrl+0, Ctrl+rueda); 0 es el de la fuente fija del sistema
+    function zoom(paso) {
+        if (paso === 0) { studio.ajustes.tamanoLetra = 0; return }
+        if (editorActual) studio.ajustes.tamanoLetra = Math.max(7, Math.min(32, Math.round(editorActual.area.font.pointSize) + paso))
+    }
+    // los textos de los editores abiertos: la búsqueda en el proyecto ve lo que aún no se guardó
+    function abiertos() {
+        const t = {}
+        for (let i = 0; i < editores.count; i++) { const e = editores.itemAt(i); if (e && e.cargado) t[e.ruta] = e.area.text }
+        return t
+    }
+    // la comprobación de sintaxis (§1.30), tras la misma pausa que las palabras
+    function comprobar() {
+        const e = editorActual
+        studio.comprobacion.revisar(e && studio.ajustes.comprobarAlEscribir ? e.ruta : "", e && studio.ajustes.comprobarAlEscribir ? e.area.text : "")
+    }
+    Connections { target: studio.proyectos; function onAbiertoCambiado() { pausaPalabras.restart() } }
+    Connections { target: studio.ajustes; function onCambiado() { pausaPalabras.restart() } }
 
-    // las palabras del archivo abierto, sin comentarios, órdenes ni sus opciones; se cuentan tras una pausa al escribir
+    // las palabras del archivo abierto, sin comentarios, órdenes, fórmulas ni preámbulo (edicion_latex.prosa); se cuentan tras una pausa al escribir
     property int palabras: 0
     function contarPalabras() {
         const e = editorActual
-        if (!e || !e.area) { palabras = 0; return }
-        const limpio = e.area.text.replace(/(^|[^\\])%.*$/gm, "$1").replace(/\\[A-Za-z@]+\*?(\[[^\]]*\])?/g, " ").replace(/[{}$&_^~]/g, " ")
-        const m = limpio.match(/[A-Za-z0-9ÁÉÍÓÚÜÑáéíóúüñÀ-ÿ][A-Za-z0-9ÁÉÍÓÚÜÑáéíóúüñÀ-ÿ'’-]*/g)   // V4 no conoce \p{L}
-        palabras = m ? m.length : 0
+        palabras = e && e.area ? studio.editor.contarPalabras(e.definicion, e.area.text) : 0
     }
-    Timer { id: pausaPalabras; interval: 700; onTriggered: raiz.contarPalabras() }
+    Timer { id: pausaPalabras; interval: 700; onTriggered: { raiz.contarPalabras(); raiz.comprobar() } }
     onEditorActualChanged: pausaPalabras.restart()
     Connections { target: raiz.editorActual ? raiz.editorActual.area : null; ignoreUnknownSignals: true; function onTextChanged() { pausaPalabras.restart() } }
 
@@ -268,6 +305,11 @@ QQC2.SplitView {
     // las \label, \cite de los .bib, paquetes, clases y archivos del proyecto); una orden se ofrece desde dos letras
     function completarLatex(antes, forzado) {
         const r = studio.proyectos.completar(antes)
+        if (forzado && !r.tipo) {                                   // Ctrl+Espacio sobre una palabra: los fragmentos
+            const m = antes.match(/[A-Za-z0-9:.\-]*$/), pre = m ? m[0] : ""
+            return { tipo: "fragmento", prefijo: pre, elementos: studio.fragmentos.lista.filter(f => f.disparador && f.disparador.startsWith(pre))
+                                                                  .map(f => ({ texto: f.disparador, detalle: f.nombre, insertar: "", plantilla: f.texto })) }
+        }
         return (!forzado && r.tipo === "orden" && r.prefijo.length < 2) ? null : r
     }
     // qué tecla lo abre: «\», «{», «,», «/» o una letra en un contexto que se completa; Intro y Tab también, para que

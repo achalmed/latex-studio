@@ -163,6 +163,23 @@ las órdenes cuyo cuerpo hace `\input{#1}` y las llamadas con una ruta por argum
 valor y después todas las variantes que existen (`profiles/*.tex`), porque es un parámetro y cada variante es un archivo
 del proyecto (caché versión 6).
 
+### §1.30 Lo que TeXstudio ofrece para escribir, con las reglas de esta ventana (2026-12-23)
+
+El autor pidió revisar TeXstudio entero y traer sus herramientas. Entra lo que ayuda a escribir: órdenes por menú y
+atajo, símbolos con búsqueda, matriz y tabla por celdas, vista previa de lo elegido, definición y usos, cambiar una
+etiqueta en todo el proyecto, búsqueda en el proyecto, comprobación sin compilar, fragmentos, marcadores y análisis.
+
+- **Una operación de edición es una función pura** sobre el texto y la selección (`edicion_latex.py`), sin Qt. Se prueba
+  escribiendo el antes y el después con el cursor marcado, y el menú solo la nombra (`ordenes.py`).
+- **Lo común es de `gui-comun` 4.5** (líneas, parejas, fragmentos, símbolos, búsqueda): Quarto Studio usa lo mismo.
+- **Un cambio en varios archivos los abre y los deja sin guardar.** El editor escribe solo con
+  Ctrl+S, y así el autor ve cada archivo antes.
+- **La comprobación avisa; no juzga.** Mira lo que se ve en el texto (entornos sin cerrar, referencias y citas que no
+  existen) y nunca sustituye a los problemas del motor, que siguen en su lista.
+- **La vista previa compila aparte**, en la caché, con LuaLaTeX y el preámbulo del documento.
+
+Quedan fuera el plegado y el multicursor (§1.12), elegir pdfLaTeX o XeLaTeX (regla 6), la IA y los sinónimos.
+
 ## 2. Motor
 
 ### §1.16 Los datos del proyecto los declara su marco: la pestaña «Datos» (2026-11-17)

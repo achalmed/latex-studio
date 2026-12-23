@@ -455,6 +455,13 @@ class Proyectos(QObject):
         return est.completar(antes, self._etiquetas, self._claves, self._ordenes, self._entornos,
                              archivos=self._archivos_proyecto, paquetes_extra=list(p.paquetes) if p else [])
 
+    def etiquetas_todas(self) -> list[dict]:
+        """Las `\\label` del proyecto abierto, como están en el disco: nombre, archivo, línea."""
+        return self._etiquetas if self._abierto else []
+
+    def claves_todas(self) -> list[dict]:
+        return self._claves if self._abierto else []
+
     def _abierto_dict(self) -> dict:
         return self.datos(self._abierto.principal) if self._abierto else {}
 

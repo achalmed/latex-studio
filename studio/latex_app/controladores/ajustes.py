@@ -175,6 +175,15 @@ class Ajustes(QObject):
     # La revisión ortográfica de KDE (Sonnet, en su idioma predeterminado): apagada por omisión en código LaTeX.
     revisarOrtografia = Property(bool, lambda self: self._bool("editor/ortografia", False),
                                  lambda self, v: (self._s.setValue("editor/ortografia", bool(v)), self.cambiado.emit()), notify=cambiado)
+    # 4.0 (decisiones §1.30): lo que TeXstudio hace al escribir; encendido, y se apaga en Ajustes › Editor
+    autocierre = Property(bool, lambda self: self._bool("editor/autocierre", True),
+                          lambda self, v: (self._s.setValue("editor/autocierre", bool(v)), self.cambiado.emit()), notify=cambiado)
+    autosangria = Property(bool, lambda self: self._bool("editor/autosangria", True),
+                           lambda self, v: (self._s.setValue("editor/autosangria", bool(v)), self.cambiado.emit()), notify=cambiado)
+    resaltarCursor = Property(bool, lambda self: self._bool("editor/resaltar_cursor", True),
+                              lambda self, v: (self._s.setValue("editor/resaltar_cursor", bool(v)), self.cambiado.emit()), notify=cambiado)
+    comprobarAlEscribir = Property(bool, lambda self: self._bool("editor/comprobar", True),
+                                   lambda self, v: (self._s.setValue("editor/comprobar", bool(v)), self.cambiado.emit()), notify=cambiado)
     # Trabajo junto a TeXstudio (u otro editor): compilar cuando un archivo del proyecto abierto cambia fuera de la ventana.
     # el PDF en Okular, en su ventana (2026-11-10: solo si se elige aquí): recarga solo al compilar y hace SyncTeX en los
     # dos sentidos. Por omisión, el visor integrado a la derecha del código (decisiones §1.16). Clave nueva: la de

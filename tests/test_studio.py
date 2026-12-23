@@ -242,7 +242,7 @@ def test_abre_la_ventana_y_un_proyecto(tmp_path):
               "compilar.dependencias", "compilar.siguiente", "compilar.al_guardar", "synctex.pdf", "ayuda.atajos", "ayuda.manual",
               "ventana.paleta", "app.ajustes", "app.acerca"):
         assert n in datos["acciones"], n
-    assert datos["menus"] == ["&Archivo", "&Editar", "&Ver", "&Compilar", "&Herramientas", "A&justes", "Ay&uda"]
+    assert datos["menus"] == ["&Archivo", "&Editar", "&LaTeX", "&Matemáticas", "&Tablas", "&Bibliografía", "&Ver", "&Compilar", "&Herramientas", "A&justes", "Ay&uda"]
     # ningún atajo en dos acciones (Qt no ejecuta ninguna): la ayuda de la IA cedió Ctrl+Alt+I a la paleta de gui-comun
     # (decisiones §1.26), y la autoevaluación tiene su entrada en Herramientas, sin atajo
     assert datos["conflictos"] == {}, datos["conflictos"]

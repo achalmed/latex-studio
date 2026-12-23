@@ -383,6 +383,13 @@ class Compilacion(QObject):
             return
         self.elegir((self._siguiente + 1) % n)
 
+    @Slot()
+    def anterior(self) -> None:
+        """Mayús+F8: el problema visible anterior (del primero, al último)."""
+        n = self._problemas_filtrados.filas
+        if n:
+            self.elegir((max(self._siguiente, 0) - 1) % n)
+
     @Property(int, notify=problemasCambiados)
     def problemaActual(self) -> int:
         return self._siguiente

@@ -1,7 +1,7 @@
 ---
 tipo: estado
 estado: activo
-actualizado: 2026-11-24
+actualizado: 2026-12-23
 ---
 # estado.md — latex-studio
 
@@ -9,6 +9,7 @@ actualizado: 2026-11-24
 
 | fecha | qué | dónde se ve |
 |---|---|---|
+| 2026-12-23 | **Las herramientas de TeXstudio, en la ventana** (gui-comun 4.5; pedido del autor; rama `wip/2026-12-23-herramientas-de-escritura`, sin fusionar): menús Formato, LaTeX, Matemáticas y Tablas; panel de símbolos; matriz celda por celda; vista previa de lo elegido; ir a la definición, usos y cambiar una etiqueta en todo el proyecto; buscar en el proyecto; comprobación de sintaxis sin compilar; fragmentos propios; marcadores, recorrido y análisis del texto | `docs/decisiones.md` §1.30; `tests/test_edicion_latex.py`, `tests/test_escritura.py` |
 | 2026-12-06 | **El repo de GitHub pasa a llamarse `latex-studio`** (antes `scripts_for_latex`): el nombre de GitHub dice el nombre real del proyecto. `origin` reapuntado, `meta/workspace.yml` y la documentación al día; GitHub redirige las URL viejas. Supera §1.5 y §1.6 de `docs/decisiones.md`, que daban el remoto por intocable. | `git remote -v`; `meta/workspace.yml` |
 | 2026-11-24 | **La ayuda de la IA por parte, también en docencia** (plan «aprender y enseñar», fase 4.4): el marco de docencia declara `ayuda:` y la acción Ctrl+Alt+A se enciende en sus sesiones, decks y hojas de apuntes; el prompt lo elige el cuadro del marco (`docencia/config/ayuda-ia.yml`) y las partes son sus `\section`. La ventana no cambió; el contrato §10 dice cómo lo declara docencia | `docs/configuracion-de-documentos.md` §10; `docencia/scripts/test_ayuda_ia.py` |
 | 2026-11-22 | **La tarjeta del proyecto elegido sigue al esquema de color de la ventana (gui-comun 4.4)**: `EstiloSeleccion` en su fondo, su título, su tipo y su estado; con «Ajustes ▸ Esquema de color de la ventana ▸ Lliphi Dark», un bloque lleno como en Dolphin con el texto resaltado; con «Predeterminado», el tinte con su borde de siempre; 151 pruebas | `studio/latex_app/qml/componentes/TarjetaProyecto.qml` |
@@ -44,6 +45,8 @@ nada en curso
 
 ## Por hacer
 
+- 2026-12-23 · dueño: **el autor** · usar en la sesión real lo que llegó de TeXstudio (menús nuevos, Ctrl+Alt+S, Ctrl+Alt+V, F3,
+  Ctrl+Mayús+G) sobre un proyecto propio: la sesión lo probó solo con la muestra; lo que no convenza se anota aquí.
 - 2026-11-02 · dueño: director · fusionar en `main` el último tramo de `wip/2026-11-02-reingenieria` (la base
   `gui-comun` 3.0: `escritorio` y diálogos de la base, confirmaciones de la base, «Guardar como»; capturas «antes» sin la
   carpeta de inicio). Valorar después pasar de `VentanaStudio` a `VentanaBase` (no cambia lo que se ve).

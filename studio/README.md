@@ -76,6 +76,12 @@ contrato: `docs/configuracion-de-documentos.md` §7). Lo propio de LaTeX Studio:
 categoría y el compilador de cada proyecto, los problemas explicados, la cola y el historial. La revisión ortográfica
 del editor está apagada por omisión (Ajustes › Editor).
 
+**Escribir como en TeXstudio** (2026-12-23; decisiones §1.30). Los menús Formato, LaTeX, Matemáticas y Tablas llevan las órdenes
+de edición; con algo elegido, lo envuelven, y negrita o cursiva se quitan repitiéndolas. A la izquierda, la pestaña
+**Símbolos** busca por nombre. Abajo, **Comprobación** enseña lo que se ve sin compilar y **Buscar en el proyecto** mira
+también lo que aún no se guardó. Un cambio en varios archivos los abre y los deja sin guardar. El autocierre, la
+sangría, el resaltado del cursor y la comprobación se apagan en Ajustes › Editor.
+
 ## Atajos
 
 | atajo | qué hace | atajo | qué hace |
@@ -92,6 +98,11 @@ del editor está apagada por omisión (Ajustes › Editor).
 | Ctrl+Mayús+P | abrir el PDF con su aplicación | Ctrl+K · Ctrl+Alt+I | paleta de órdenes |
 | Ctrl+Alt+D | configurar el documento (metadatos, elementos visibles, opciones; botón «Configurar» de la barra); Ctrl+Alt+A, la ayuda de la IA de la parte abierta (si el marco la declara) | Ctrl+Mayús+E | abrir en TeXstudio (archivo y línea actuales; botón «TeXstudio» de la barra) |
 | Ctrl+Alt+F | buscar en el PDF (Intro · Mayús+Intro: siguiente · anterior) | arrastrar en el PDF · Ctrl+C · Ctrl+A | seleccionar · copiar · toda la página (con QtPdf) |
+| F3 · Mayús+F3 | ir a la definición · buscar los usos | Ctrl+Alt+N · Ctrl+E | cambiar el nombre de una etiqueta · cambiar el entorno |
+| Ctrl+Alt+S · Ctrl+Alt+X | símbolos · matriz por celdas | Ctrl+Alt+V | vista previa de lo elegido |
+| Ctrl+Mayús+G | buscar en todo el proyecto | Ctrl+F8 · Ctrl+Mayús+F8 | aviso siguiente · anterior de la comprobación |
+| Ctrl+D · Alt+↑ · Alt+↓ | duplicar · subir · bajar la línea | Alt+← · Alt+→ | volver · avanzar por donde estuviste |
+| Ctrl+F2 · F2 | poner un marcador · ir al siguiente | Ctrl++ · Ctrl+− · Ctrl+0 | tamaño de letra |
 
 La lista completa, generada de las acciones: Ayuda › Atajos de teclado.
 
@@ -104,10 +115,12 @@ La lista completa, generada de las acciones: Ayuda › Atajos de teclado.
 | `latex_app/proyectos.py` | la detección (sin Qt): principal, inclusiones, `.bib`, motor, compilador, categoría, estado del disco; caché |
 | `latex_app/estructura.py` | estructura, etiquetas, claves de los `.bib`, definiciones y autocompletado (sin Qt) |
 | `latex_app/diagnostico.py` | errores presentables (causa y acción) y la revisión de dependencias con `kpsewhich` (sin Qt) |
+| `latex_app/edicion_latex.py` · `ordenes.py` | las operaciones de edición de LaTeX (funciones puras) · las filas de los menús que las nombran (sin Qt) |
+| `latex_app/comprobacion.py` · `vista_previa.py` | los avisos sin compilar · el documento mínimo de la vista previa (sin Qt) |
 | `latex_app/visor.py` | SyncTeX (sin Qt); las páginas son del visor de `gui-comun` 3.2 (`gui_comun.visor_pdf`) |
 | `latex_app/configuracion.py` | la configuración de un documento (sin Qt): busca el `latex-studio.yml` de su marco, lee los valores del preámbulo, calcula la diferencia y la escribe al confirmar (`../docs/configuracion-de-documentos.md`) |
 | `latex_app/compilador.py` | la orden de la CLI, la lectura del registro y `receta()`: los pasos de cada proyecto según su compilador (sin Qt) |
-| `latex_app/controladores/` | lo que QML ve: `ajustes`, `proyectos`, `editor`, `compilacion`, `visor`, `historial` |
+| `latex_app/controladores/` | lo que QML ve: `ajustes`, `proyectos`, `editor`, `compilacion`, `escritura` (definición, usos, vista previa), `visor`, `historial` |
 | `latex_app/qml/` | `Main.qml` sobre `GuiComun.VentanaStudio` y los componentes propios (`componentes/`: `PaginaProyectos`, `BarraLateral`, `EspacioEscritura`, `RegistroCompilacion`, `Cola`, `HistorialCompilaciones`, `DialogoAjustesStudio`, `DialogoConfigurarDocumento`); el editor, la barra de búsqueda y la lista de problemas son de `gui-comun` 3.1 (`EditorTexto`, `BarraBuscarReemplazar`, `ListaErrores`, `gui_comun.editor.ControladorEditor`) y el visor PDF, de la 3.2 (`VistaPdf`, `gui_comun.visor_pdf.VisorPdf`, del que hereda `studio/latex_app/controladores/visor.py` para SyncTeX) |
 | `ejemplo/` | `proyectos/`: el árbol de muestra de las pruebas y las capturas (multiarchivo con Biber, BibTeX con comentario mágico, con error, con `latexmkrc`, un marco con compilador propio); los `.tex` sueltos de la ventana 2.0 |
 | `capturar.py` | las capturas de la documentación sobre la muestra compilada, con `HOME` y caché temporales (`--lateral N` elige la pestaña de la izquierda; `--insertar <tipo>` abre el diálogo de insertar) |

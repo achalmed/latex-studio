@@ -1,6 +1,6 @@
 // DialogoAjustesStudio — «Configurar LaTeX Studio…» (Ctrl+Mayús+,): Carpetas de trabajo (las de omisión, que salen de
 // core/env.py, y las añadidas con el diálogo de carpetas de KDE; la profundidad), Compilación (rutas de TeX extra,
-// compilar al guardar), Editor (tamaño de letra, ajuste de líneas) y Sistema (editor externo y terminal). Todo va a los
+// compilar al guardar), Editor (tamaño de letra, ajuste de líneas), Escritura (cierres, sangría, comprobación) y Sistema (editor externo y terminal). Todo va a los
 // ajustes del usuario (QSettings), nunca al repo.
 import QtQuick
 import QtQuick.Layouts
@@ -17,6 +17,7 @@ DialogoAjustes {
         { titulo: "Carpetas de trabajo", icono: "folder-open", pagina: paginaCarpetas },
         { titulo: "Compilación", icono: "run-build", pagina: paginaCompilacion },
         { titulo: "Editor", icono: "document-edit", pagina: paginaEditor },
+        { titulo: "Escritura", icono: "code-context", pagina: paginaEscribir },
         { titulo: "Sistema", icono: "configure", pagina: paginaSistema }
     ]
     onGuardado: { dialogo.a.guardar(); ventana.mensajes.mostrar("Preferencias guardadas.", "positivo") }
@@ -89,7 +90,19 @@ DialogoAjustes {
             FormCard.FormCard {
                 FormCard.FormSpinBoxDelegate { label: "Tamaño de letra (0: el de la fuente fija del sistema)"; from: 0; to: 32; value: dialogo.a.tamanoLetra; onValueChanged: dialogo.a.tamanoLetra = value }
                 FormCard.FormSwitchDelegate { text: "Ajustar las líneas largas"; checked: dialogo.a.ajustarLineas; onToggled: dialogo.a.ajustarLineas = checked }
+                FormCard.FormSwitchDelegate { text: "Resaltar la línea y la pareja del cursor"; description: "La línea donde escribes y el paréntesis o la llave que casa con la del cursor"; checked: dialogo.a.resaltarCursor; onToggled: dialogo.a.resaltarCursor = checked }
                 FormCard.FormSwitchDelegate { text: "Revisión ortográfica"; description: "Subraya las palabras que no reconoce el corrector de KDE, en su idioma predeterminado (Preferencias del sistema › Revisión ortográfica: elige español); apagada, el código LaTeX no se marca"; checked: dialogo.a.revisarOrtografia; onToggled: dialogo.a.revisarOrtografia = checked }
+            }
+        }
+    }
+    Component {
+        id: paginaEscribir
+        ColumnLayout {
+            FormCard.FormHeader { title: "Al escribir" }
+            FormCard.FormCard {
+                FormCard.FormSwitchDelegate { text: "Cerrar solos los paréntesis, las llaves y los «$»"; description: "Con algo elegido, lo encierran"; checked: dialogo.a.autocierre; onToggled: dialogo.a.autocierre = checked }
+                FormCard.FormSwitchDelegate { text: "Sangría y entornos automáticos"; description: "Intro conserva la sangría y, tras un \\begin{…}, escribe su \\end; Tab sangra lo elegido y expande los fragmentos"; checked: dialogo.a.autosangria; onToggled: dialogo.a.autosangria = checked }
+                FormCard.FormSwitchDelegate { text: "Comprobar la sintaxis"; description: "Entornos y llaves sin cerrar, referencias y citas que no existen, tablas con celdas de más: un punto en el margen y la pestaña «Comprobación»"; checked: dialogo.a.comprobarAlEscribir; onToggled: dialogo.a.comprobarAlEscribir = checked }
             }
         }
     }

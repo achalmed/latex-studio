@@ -95,6 +95,12 @@ def main() -> int:
     parser.add_argument("--alt", action="store_true", help="abre el texto alternativo de la primera figura de la pestaña Datos")
     parser.add_argument("--prompt-sensible", action="store_true", help="en la ayuda de la IA, revisa un prompt con un dato sensible")
     parser.add_argument("--insertar", default="", help="abre el diálogo de insertar de este tipo (seccion, figura, tabla, cita, ecuacion, referencia, lista)")
+    parser.add_argument("--texto", default="", help="un .tex (relativo a la muestra) o un texto con \\n que se escribe en el archivo abierto, sin guardarlo")
+    parser.add_argument("--elegir", default="", help="elige este trozo en el editor (o pone el cursor delante, si acaba en «¦»)")
+    parser.add_argument("--pedir", action="append", default=[], metavar="ORDEN[=JSON]",
+                        help="dispara una acción por su nombre (latex.previa) o pide algo a la ventana con sus datos (buscar_proyecto={}); se repite")
+    parser.add_argument("--buscar", default="", help="busca este texto en todo el proyecto")
+    parser.add_argument("--espera", type=int, default=3500, help="milisegundos antes de capturar")
     parser.add_argument("--ancho", type=int, default=1440)
     parser.add_argument("--alto", type=int, default=900)
     args = parser.parse_args()
@@ -278,9 +284,31 @@ def main() -> int:
             valores = {"titulo": "Memoria institucional 2026", "subtitulo": "Lo hecho en el año", "autores": "Rosa Quispe\nTomás Arango",
                        "profundidad": "completo"}
             QTimer.singleShot(1200, lambda: interfaz.pedir.emit("nuevo_documento", {"tipo": args.nuevo, "valores": valores, "revisar": True}))
+        if args.texto or args.elegir or args.pedir or args.buscar:
+            import json
+            from PySide6.QtQml import QQmlEngine, QQmlExpression
+
+            def js(codigo):
+                QQmlExpression(QQmlEngine.contextForObject(raiz), raiz, codigo).evaluate()
+
+            def escribir():
+                if args.texto:
+                    js("editor().area.text = " + json.dumps(args.texto.replace("\\n", "\n")))
+                if args.elegir:
+                    trozo = json.dumps(args.elegir.rstrip("¦").replace("\\n", "\n"))
+                    js(f"(() => {{ const e = editor(), i = e.area.text.indexOf({trozo}); e.area.select(i, i + "
+                       + ("0" if args.elegir.endswith("¦") else f"{trozo}.length") + "); e.area.forceActiveFocus() })()")
+                if args.buscar:
+                    interfaz.pedir.emit("buscar_proyecto", {})
+                    QTimer.singleShot(300, lambda: piezas["busqueda"].buscar(args.buscar, False, False, False, {}))
+                for n, orden in enumerate(args.pedir):
+                    nombre, _, datos = orden.partition("=")
+                    QTimer.singleShot(400 + 400 * n, lambda n=nombre, d=datos: interfaz.pedir.emit(n, json.loads(d)) if d
+                                      else piezas["acciones"].accion(n).disparar())
+            QTimer.singleShot(1300, escribir)
         if args.paleta is not None:
             QTimer.singleShot(900, lambda: raiz.property("paleta").abrir(args.paleta))
-        app.capturar(args.salida, espera_ms=9000 if args.compilar_abierto else 6000 if args.prompt_sensible else 3500)
+        app.capturar(args.salida, espera_ms=9000 if args.compilar_abierto else 6000 if args.prompt_sensible else args.espera)
 
     QTimer.singleShot(300, compilar)
     codigo = app.app.exec()

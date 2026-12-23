@@ -58,6 +58,46 @@ VentanaStudio {
         e.area.insert(e.area.cursorPosition, texto)
         e.area.forceActiveFocus()
     }
+    // un símbolo del panel: si su orden acaba en letra, un espacio detrás para que no se pegue a lo que sigue
+    function insertarSimbolo(orden) {
+        const e = editor()
+        if (e && !e.soloLectura) ordenes.operar("plantilla", /[A-Za-z]$/.test(orden) ? orden + " " : orden)
+    }
+    // ir a lo que hay en el cursor: la etiqueta, la entrada, el archivo o la documentación del paquete (F3)
+    function irADefinicion() {
+        const e = editor()
+        if (!e) return
+        const d = studio.escritura.definicion(e.ruta, e.area.text, e.area.cursorPosition)
+        if (d.archivo) irA(d.archivo, d.linea)
+        else if (d.abrir) studio.escritorio.abrirConAplicacion(d.abrir)
+        else if (d.documentacion) studio.escritura.documentacion(d.documentacion)
+    }
+    function renombrarEtiqueta() {
+        const e = editor()
+        const q = e ? studio.escritura.enCursor(e.area.text, e.area.cursorPosition) : ({})
+        if (q.tipo !== "etiqueta") { mensajes.mostrar("Pon el cursor en una \\label o en una \\ref.", "informacion"); return }
+        dialogoNombre.pedir({ titulo: "Cambiar la etiqueta «" + q.valor + "»", etiqueta: "Nombre nuevo", valor: q.valor, aceptar: "Cambiar",
+                              explicacion: "En su \\label y en todas sus referencias del proyecto. Los archivos quedan abiertos y sin guardar, para que lo revises." }, t => {
+            if (t === q.valor) return
+            const error = studio.escritura.etiquetaLibre(t)
+            if (error) { mensajes.mostrar(error, "aviso"); return }
+            const rutas = studio.escritura.fuentesTex(), abiertos = espacio.abiertos()
+            studio.busqueda.buscar(q.patron, true, true, false, abiertos)              // solo los archivos donde aparece
+            const donde = studio.busqueda.rutas.filter(r => rutas.indexOf(r) >= 0)
+            if (donde.indexOf(e.ruta) < 0) donde.push(e.ruta)
+            ordenes.operarEn(donde, "etiqueta.renombrar", q.valor + "\t" + t, "Etiqueta cambiada")
+        })
+    }
+    function previsualizar() {
+        const e = editor()
+        if (!e) return
+        const a = e.area
+        if (a.selectionStart === a.selectionEnd) e.operar("entorno.elegir", "fuera")
+        const t = a.selectedText.replace(/\u2029/g, "\n")
+        if (!t.trim()) { mensajes.mostrar("Elige una fórmula, una tabla o un párrafo.", "informacion"); return }
+        studio.escritura.previsualizar(t)
+        dialogoPrevia.open()
+    }
     function mostrarPanel(indice) { ventana.mostrarInferior = true; panelInferior.mostrarExtra(indice) }
     function pedirInsertar(tipo) { if (ventana.editor()) dialogoInsertar.abrir(tipo) }
     // envuelve lo elegido (o deja el cursor dentro) con una orden: negrita, énfasis, nota al pie
@@ -80,7 +120,31 @@ VentanaStudio {
         target: studio.interfaz
         function onPedir(nombre, datos) {
             const e = ventana.editor()
+            if (ordenes.atender(nombre, datos)) return                   // las de edición (gui-comun 4.5)
             switch (nombre) {
+            case "definicion": ventana.irADefinicion(); break
+            case "usos": {
+                const q = e ? studio.escritura.enCursor(e.area.text, e.area.cursorPosition) : ({})
+                if (!q.patron) { ventana.mensajes.mostrar("Pon el cursor en una etiqueta, una cita o una orden.", "informacion"); break }
+                ventana.mostrarPanel(6)
+                studio.busqueda.buscar(q.patron, true, true, false, espacio.abiertos())
+                break
+            }
+            case "renombrar_etiqueta": ventana.renombrarEtiqueta(); break
+            case "renombrar_entorno":
+                if (e) dialogoNombre.pedir({ titulo: "Cambiar el entorno", etiqueta: "Nombre", sugerencias: studio.escritura.entornos, aceptar: "Cambiar",
+                                             explicacion: "Cambia el \\begin y el \\end del entorno donde está el cursor." }, t => ordenes.operar("entorno.renombrar", t))
+                break
+            case "documentacion": {
+                const q = e ? studio.escritura.enCursor(e.area.text, e.area.cursorPosition) : ({})
+                dialogoNombre.pedir({ titulo: "Documentación de un paquete", etiqueta: "Paquete o clase", valor: q.tipo === "paquete" || q.tipo === "clase" ? q.valor : "",
+                                      sugerencias: p.hayAbierto ? p.abierto.paquetes || [] : [], aceptar: "Abrir" }, t => studio.escritura.documentacion(t))
+                break
+            }
+            case "previa": ventana.previsualizar(); break
+            case "simbolos": ventana.mostrarNavegacion = true; barraLateral.mostrarPestana(4); break
+            case "matriz_formula": if (e && !e.soloLectura) dialogoMatrizFormula.abrir(); break
+            case "comprobacion_vecina": if (e) { const n = studio.comprobacion.vecina(e.lineaActual, datos.paso); if (n) e.irALinea(n, 0) } break
             case "nuevo_documento": dialogoNuevo.abrir(datos); break
             case "abrir_tex": selectorTex.abrir(p.hayAbierto ? p.abierto.carpeta : ""); break
             case "carpetas": if (ventana.dialogoAjustes) { ventana.dialogoAjustes.moduloActual = 0; ventana.dialogoAjustes.open() } break
@@ -151,6 +215,7 @@ VentanaStudio {
     Connections { target: studio.editor; function onAviso(texto, tipo) { ventana.mensajes.mostrar(texto, tipo) } }
     Connections { target: studio.compilacion; function onAviso(texto, tipo) { ventana.mensajes.mostrar(texto, tipo) } }
     Connections { target: studio.visor; function onAviso(texto, tipo) { ventana.mensajes.mostrar(texto, tipo) } }
+    Connections { target: studio.escritura; function onAviso(texto, tipo) { ventana.mensajes.mostrar(texto, tipo) } }
     Connections { target: studio.sistema; function onAviso(texto, tipo) { ventana.mensajes.mostrar(texto, tipo) } }
     // citar un libro de la biblioteca: en el cursor; si aún no es fuente del proyecto, el marco lo añade tras confirmar
     Connections {
@@ -337,6 +402,8 @@ VentanaStudio {
 
     // ------------------------------------------------------------------ las ranuras
     navegacion: BarraLateral {
+        id: barraLateral
+        onInsertarSimbolo: orden => ventana.insertarSimbolo(orden)
         onAbrirArchivo: (ruta, linea) => ventana.irA(ruta, linea)
         onCitar: clave => ventana.insertar("\\cite{" + clave + "}")
         onInsertarDatos: texto => ventana.insertar(texto)
@@ -357,7 +424,8 @@ VentanaStudio {
         id: panelInferior
         consola: studio.consola
         altoPreferido: Kirigami.Units.gridUnit * 11
-        extras: [{ titulo: "Problemas", componente: cProblemas }, { titulo: "Registro de LaTeX", componente: cRegistro }, { titulo: "Cola", componente: cCola }, { titulo: "Historial", componente: cHistorial }, { titulo: "Revisión", componente: cRevision }]
+        extras: [{ titulo: "Problemas", componente: cProblemas }, { titulo: "Registro de LaTeX", componente: cRegistro }, { titulo: "Cola", componente: cCola }, { titulo: "Historial", componente: cHistorial }, { titulo: "Revisión", componente: cRevision },
+                 { titulo: "Comprobación", componente: cComprobacion }, { titulo: "Buscar en el proyecto", componente: cBusqueda }]
     }
     // los problemas de la compilación: ListaErrores de gui-comun 3.1, con los filtros por nivel de LaTeX en su cabecera
     Component {
@@ -389,6 +457,30 @@ VentanaStudio {
         }
     }
     Component { id: cRegistro; RegistroCompilacion {} }
+    Component {                                       // la sintaxis del archivo abierto, sin compilar (§1.30)
+        id: cComprobacion
+        ListaErrores {
+            modelo: studio.comprobacion.modelo
+            nombreAccesible: "Comprobación de la sintaxis"
+            onElegido: indice => ventana.irA(studio.comprobacion.ruta, studio.comprobacion.lineaDe(indice))
+            iconoVacio: studio.comprobacion.ruta ? "checkmark-symbolic" : "dialog-information-symbolic"
+            mensajeVacio: !studio.ajustes.comprobarAlEscribir ? "La comprobación está apagada" : studio.comprobacion.ruta ? "Sin avisos en " + studio.comprobacion.ruta.split("/").pop() : "Ningún archivo abierto"
+            explicacionVacia: studio.ajustes.comprobarAlEscribir ? "" : "Se enciende en Configurar LaTeX Studio › Escritura."
+        }
+    }
+    Component {
+        id: cBusqueda
+        PanelBusqueda {
+            controlador: studio.busqueda
+            abiertos: () => espacio.abiertos()
+            onElegido: (ruta, linea, desde, hasta) => {
+                ventana.irA(ruta, linea)
+                Qt.callLater(() => { const x = espacio.editorDe(ruta); if (x) x.seleccionar(desde, hasta) })
+            }
+            onReemplazarPedido: (rutas, opciones) => ordenes.operarEn(rutas, "reemplazar", opciones, "Reemplazado")
+            Connections { target: ventana; function onBuscarEnProyecto(texto) { abrir(texto) } }
+        }
+    }
     Component { id: cCola; Cola {} }
     Component { id: cHistorial; HistorialCompilaciones {} }
     Component { id: cRevision; RevisionEditor {} }    // estilo y LaTeX del archivo abierto (§1.23)
@@ -475,6 +567,19 @@ VentanaStudio {
             }
         }
     }
+    signal buscarEnProyecto(string texto)
+    OrdenesEditor {                                    // las órdenes de edición y sus diálogos (gui-comun 4.5; §1.30)
+        id: ordenes
+        espacio: espacio
+        controlador: studio.editor
+        fragmentos: studio.fragmentos
+        onBuscarProyecto: texto => { ventana.mostrarPanel(6); Qt.callLater(() => ventana.buscarEnProyecto(texto)) }
+        onZoom: paso => espacio.zoom(paso)
+        onAviso: (texto, tipo) => ventana.mensajes.mostrar(texto, tipo)
+    }
+    DialogoTexto { id: dialogoNombre }
+    DialogoPrevia { id: dialogoPrevia }                // Ctrl+Alt+V: compila solo lo elegido
+    DialogoMatrizFormula { id: dialogoMatrizFormula; onInsertar: plantilla => ordenes.operar("plantilla", plantilla) }
     DialogoInsertar { id: dialogoInsertar; onInsertar: texto => ventana.insertar(texto) }
     DialogoConfigurarDocumento { id: dialogoConfigurar }
     DialogoFicha { id: dialogoFicha }                  // Citas › Fichas: nueva y editar (§1.19)
