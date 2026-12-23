@@ -35,7 +35,7 @@ trae clases ni plantillas (eso es `estilos-visuales`). Quién la llama por códi
 
 ![LaTeX Studio, vista Escritura (Lliphi Oscuro): el proyecto de muestra con el editor, el PDF y la marca de SyncTeX](docs/figuras/latex-studio-oscuro.png)
 
-![Proyectos (Lliphi Claro): los seis proyectos de muestra con su estado, su motor y su última compilación, y la ficha del que está elegido](docs/figuras/latex-studio-claro.png)
+![Proyectos (Lliphi Claro): los seis proyectos de muestra en tarjetas, con su miniatura, su estado y su última compilación, y la ficha del que está elegido](docs/figuras/latex-studio-claro.png)
 
 ![Problemas: un error de LaTeX traducido a causa probable y qué hacer, con la línea del documento y el detalle técnico plegado](docs/figuras/latex-studio-problemas.png)
 
