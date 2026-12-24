@@ -94,8 +94,7 @@ ColumnLayout {
                 anchors.centerIn: parent
                 width: parent.width - Kirigami.Units.gridUnit * 2
                 visible: bib.count === 0
-                text: studio.proyectos.hayAbierto ? "El proyecto no tiene .bib (o están vacíos)" : "Ningún proyecto"
-                explanation: pestanaCitas.b.disponible ? "Busca en «" + pestanaCitas.b.nombre + "» y cita cualquier libro." : ""
+                text: studio.proyectos.hayAbierto ? "Sin entradas" : "Ningún proyecto"
             }
         }
 
