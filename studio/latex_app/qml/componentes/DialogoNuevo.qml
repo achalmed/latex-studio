@@ -8,6 +8,7 @@ import QtQuick.Layouts
 import QtQuick.Controls as QQC2
 import org.kde.kirigami as Kirigami
 import GuiComun
+import GuiComun.Diseno
 
 Kirigami.Dialog {
     showCloseButton: false            // ya hay botones al pie: sin la × roja del encabezado
@@ -107,7 +108,7 @@ Kirigami.Dialog {
                 text: "Revisar"; icon.name: "document-preview"
                 enabled: dialogo.completo && !dialogo.n.trabajando
                 opacity: enabled ? 1 : 0.5
-                QQC2.ToolTip.text: "Simula: la carpeta y los archivos, sin escribir nada"
+                QQC2.ToolTip.text: "Simula, sin escribir"
                 onClicked: dialogo.revisar()
                 QQC2.ToolTip.visible: hovered && QQC2.ToolTip.text !== ""
                 QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
@@ -139,7 +140,7 @@ Kirigami.Dialog {
                 visible: dialogo.n.marcos.length === 0
                 icon.name: "document-new-symbolic"
                 text: "Ningún marco ofrece documentos nuevos"
-                explanation: "Un marco lo declara en su latex-studio.yml (sección nuevo:). Añade su carpeta en Carpetas de trabajo (Ctrl+Mayús+O)."
+                explanation: "Añade la carpeta de un marco (Ctrl+Mayús+O)."
             }
 
             // --- 0. el marco, si hay varios
@@ -157,8 +158,8 @@ Kirigami.Dialog {
                         Layout.fillWidth: true
                         background: Rectangle {             // elegido: un tinte, no un relleno (la acción rellena es «Crear y abrir»)
                             radius: Kirigami.Units.cornerRadius
-                            color: dialogo.n.marco === filaMarco.index ? Qt.alpha(Kirigami.Theme.highlightColor, 0.1)
-                                 : filaMarco.hovered ? Qt.alpha(Kirigami.Theme.textColor, 0.04) : "transparent"
+                            color: dialogo.n.marco === filaMarco.index ? Diseno.fondoNivel("activo")
+                                 : filaMarco.hovered ? Diseno.capa(Diseno.alfaPozo) : "transparent"
                         }
                         onClicked: { dialogo.n.elegirMarco(index); dialogo.tipo = ""; dialogo.variante = "" }
                         contentItem: RowLayout {
@@ -208,10 +209,10 @@ Kirigami.Dialog {
                         padding: Kirigami.Units.largeSpacing
                         background: Rectangle {
                             radius: Kirigami.Units.cornerRadius * 2
-                            color: tarjeta.elegida ? Qt.alpha(Kirigami.Theme.highlightColor, 0.1)
-                                 : tarjeta.hovered ? Qt.alpha(Kirigami.Theme.textColor, 0.04) : "transparent"
+                            color: tarjeta.elegida ? Diseno.fondoNivel("activo")
+                                 : tarjeta.hovered ? Diseno.capa(Diseno.alfaPozo) : "transparent"
                             border.width: tarjeta.elegida ? 2 : 1
-                            border.color: tarjeta.elegida ? Kirigami.Theme.highlightColor : Qt.alpha(Kirigami.Theme.textColor, tarjeta.hovered ? 0.3 : 0.15)
+                            border.color: tarjeta.elegida ? Kirigami.Theme.highlightColor : tarjeta.hovered ? Diseno.capa(Diseno.alfaBorde * 1.5) : Diseno.borde
                         }
                         contentItem: ColumnLayout {
                             spacing: Kirigami.Units.smallSpacing / 2
@@ -246,8 +247,8 @@ Kirigami.Dialog {
                         Layout.fillWidth: true
                         background: Rectangle {
                             radius: Kirigami.Units.cornerRadius
-                            color: opcion.elegida ? Qt.alpha(Kirigami.Theme.highlightColor, 0.1)
-                                 : opcion.hovered ? Qt.alpha(Kirigami.Theme.textColor, 0.04) : "transparent"
+                            color: opcion.elegida ? Diseno.fondoNivel("activo")
+                                 : opcion.hovered ? Diseno.capa(Diseno.alfaPozo) : "transparent"
                         }
                         onClicked: { dialogo.variante = modelData.clave; dialogo.n.olvidar(); dialogo.cambios++ }
                         Accessible.name: modelData.nombre

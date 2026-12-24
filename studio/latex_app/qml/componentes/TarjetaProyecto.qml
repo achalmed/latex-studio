@@ -29,7 +29,7 @@ QQC2.AbstractButton {
                                        : fila.nivel === "activo" ? Kirigami.Theme.activeTextColor : Kirigami.Theme.disabledTextColor
     // el texto sobre la elegida: con «Lliphi Dark» (el bloque lleno de gui-comun 4.4), el resaltado; si no, el de siempre
     readonly property color tinta: elegida ? EstiloSeleccion.texto(Kirigami.Theme.textColor, Kirigami.Theme.highlightedTextColor) : Kirigami.Theme.textColor
-    readonly property color tenue: elegida ? EstiloSeleccion.texto(Kirigami.Theme.disabledTextColor, Qt.alpha(Kirigami.Theme.highlightedTextColor, 0.75))
+    readonly property color tenue: elegida ? EstiloSeleccion.texto(Kirigami.Theme.disabledTextColor, Kirigami.Theme.highlightedTextColor)
                                            : Kirigami.Theme.disabledTextColor
 
     // el nombre que se enseña de un archivo: «carpeta/main.tex» → «carpeta»; «otro.tex» → «otro»
@@ -59,7 +59,7 @@ QQC2.AbstractButton {
              : raiz.hovered ? Diseno.capa(Diseno.alfaPozo) : Kirigami.Theme.backgroundColor
         border.width: raiz.elegida || raiz.conFoco ? 2 : 1
         border.color: raiz.conFoco ? Kirigami.Theme.focusColor : raiz.elegida ? Kirigami.Theme.highlightColor
-                    : raiz.marcada ? Qt.alpha(Kirigami.Theme.highlightColor, 0.6) : Qt.alpha(Kirigami.Theme.textColor, raiz.hovered ? 0.25 : 0.14)
+                    : raiz.marcada ? Diseno.colorNivel("activo") : raiz.hovered ? Diseno.capa(Diseno.alfaBorde * 1.5) : Diseno.borde
     }
 
     contentItem: ColumnLayout {
@@ -138,7 +138,7 @@ QQC2.AbstractButton {
                 Layout.fillWidth: true
                 text: raiz.textoEstado
                 font: Kirigami.Theme.smallFont
-                color: raiz.fila.nivel === "negativo" && !raiz.elegida ? Kirigami.Theme.negativeTextColor : raiz.tinta
+                color: raiz.tinta
                 elide: Text.ElideRight
             }
         }

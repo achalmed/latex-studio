@@ -9,6 +9,7 @@ import QtQuick.Layouts
 import QtQuick.Controls as QQC2
 import org.kde.kirigami as Kirigami
 import GuiComun
+import GuiComun.Diseno
 
 QQC2.SplitView {
     id: raiz
@@ -62,7 +63,7 @@ QQC2.SplitView {
             if (!e.modificado) { e.recargarDesdeDisco(); ventana.mensajes.mostrar(ruta.split("/").pop() + " cambió fuera de la ventana: recargado.", "informacion") }
             // Con cambios sin guardar es una decisión: va a las notificaciones de KDE con sus dos botones, no a una franja en
             // la ventana (pedido del autor, 2026-11-19: ningún aviso dentro de la ventana en la familia de los studios)
-            else ventana.mensajes.notificarConAcciones(ruta.split("/").pop() + " cambió en el disco y aquí tiene cambios sin guardar.", "aviso", [
+            else ventana.mensajes.notificarConAcciones(ruta.split("/").pop() + " cambió en el disco; aquí hay cambios sin guardar.", "aviso", [
                 { texto: "Recargar del disco", icono: "view-refresh", ejecutar: () => { const x = raiz.editorDe(ruta); if (x) x.recargarDesdeDisco() } },
                 { texto: "Mantener lo mío", icono: "dialog-ok", ejecutar: () => {} }])
         }
@@ -91,13 +92,13 @@ QQC2.SplitView {
             spacing: Kirigami.Units.smallSpacing
             Repeater {
                 model: [
-                    [{ tipo: "seccion", texto: "Sección", icono: "view-list-tree-symbolic", ayuda: "Un capítulo, sección o subsección con su etiqueta" },
-                     { tipo: "lista", texto: "Lista", icono: "format-list-unordered-symbolic", ayuda: "Con viñetas o numerada, un elemento por línea" }],
-                    [{ tipo: "figura", texto: "Figura", icono: "insert-image-symbolic", ayuda: "Una imagen con su título, etiqueta, ancho y fuente" },
-                     { tipo: "tabla", texto: "Tabla", icono: "insert-table-symbolic", ayuda: "Una tabla escrita celda por celda (booktabs)" },
-                     { tipo: "ecuacion", texto: "Ecuación", icono: "formula-symbolic", ayuda: "Numerada o no, con su etiqueta" }],
-                    [{ tipo: "cita", texto: "Cita", icono: "format-text-blockquote-symbolic", ayuda: "Una o varias entradas de los .bib del proyecto" },
-                     { tipo: "referencia", texto: "Referencia", icono: "insert-link-symbolic", ayuda: "A una figura, tabla, sección o ecuación con \\label" }]
+                    [{ tipo: "seccion", texto: "Sección", icono: "view-list-tree-symbolic", ayuda: "Capítulo, sección o subsección" },
+                     { tipo: "lista", texto: "Lista", icono: "format-list-unordered-symbolic", ayuda: "Con viñetas o numerada" }],
+                    [{ tipo: "figura", texto: "Figura", icono: "insert-image-symbolic", ayuda: "Imagen con título y etiqueta" },
+                     { tipo: "tabla", texto: "Tabla", icono: "insert-table-symbolic", ayuda: "Celda por celda (booktabs)" },
+                     { tipo: "ecuacion", texto: "Ecuación", icono: "formula-symbolic", ayuda: "Numerada o no" }],
+                    [{ tipo: "cita", texto: "Cita", icono: "format-text-blockquote-symbolic", ayuda: "De los .bib del proyecto" },
+                     { tipo: "referencia", texto: "Referencia", icono: "insert-link-symbolic", ayuda: "A un \\label" }]
                 ]
                 delegate: GrupoOpciones {
                     id: grupoInsertar
@@ -163,9 +164,7 @@ QQC2.SplitView {
             visible: studio.editor.abiertos.filas === 0
             icon.name: "document-edit-symbolic"
             text: studio.proyectos.hayAbierto ? "Elige un archivo del proyecto" : "Ningún proyecto abierto"
-            explanation: studio.proyectos.hayAbierto ? "Los archivos del proyecto (el principal, sus \\input y sus .bib) están a la izquierda; la estructura, en la pestaña de al lado."
-                                                     : "Ctrl+1 muestra los proyectos detectados; Ctrl+O abre un .tex."
-        }
+                    }
 
         // el primer problema de la última compilación, con su causa, su arreglo y su línea (todos: el panel de abajo, F4)
         Rectangle {
@@ -178,9 +177,9 @@ QQC2.SplitView {
             visible: studio.proyectos.hayAbierto && c.nProblemas > 0 && !!primero.nivel
             implicitHeight: filaFranja.implicitHeight + Kirigami.Units.smallSpacing * 2
             radius: Kirigami.Units.cornerRadius
-            color: Qt.alpha(esError ? Kirigami.Theme.negativeTextColor : Kirigami.Theme.neutralTextColor, 0.12)
+            color: Diseno.fondoNivel(esError ? "negativo" : "neutro")
             border.width: 1
-            border.color: Qt.alpha(esError ? Kirigami.Theme.negativeTextColor : Kirigami.Theme.neutralTextColor, 0.35)
+            border.color: Diseno.borde
             RowLayout {
                 id: filaFranja
                 anchors.fill: parent
@@ -191,14 +190,25 @@ QQC2.SplitView {
                 ColumnLayout {
                     Layout.fillWidth: true
                     spacing: 0
-                    QQC2.Label { Layout.fillWidth: true; text: franja.primero.titulo || franja.primero.mensaje || ""; elide: Text.ElideRight; font.weight: Font.Medium }
+                    QQC2.Label {
+                        id: textoFranja
+                        objectName: "mensajeFranja"
+                        Layout.fillWidth: true
+                        text: franja.primero.titulo || franja.primero.mensaje || ""
+                        wrapMode: Text.WordWrap; maximumLineCount: 2; elide: Text.ElideRight
+                        font.weight: Font.Medium
+                        QQC2.ToolTip.text: text
+                        QQC2.ToolTip.visible: truncated && zonaFranja.hovered
+                        QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
+                        HoverHandler { id: zonaFranja }
+                    }
                     QQC2.Label { Layout.fillWidth: true; visible: !!franja.primero.accion; text: franja.primero.accion || ""; elide: Text.ElideRight; font: Kirigami.Theme.smallFont
                                  color: Kirigami.Theme.disabledTextColor }
                 }
                 QQC2.Label { text: franja.c.nProblemas > 1 ? "1 de " + franja.c.nProblemas : ""; font: Kirigami.Theme.smallFont; color: Kirigami.Theme.disabledTextColor }
                 QQC2.Button { text: "Ir a la línea"; visible: (franja.primero.linea || 0) > 0; onClicked: franja.c.elegir(0); QQC2.ToolTip.text: (franja.primero.relativa || "") + ":" + (franja.primero.linea || ""); QQC2.ToolTip.visible: hovered && QQC2.ToolTip.text !== ""; QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay }
                 QQC2.Button { text: "Siguiente"; visible: franja.c.nProblemas > 1; onClicked: franja.c.siguiente(); QQC2.ToolTip.text: "F8"; QQC2.ToolTip.visible: hovered && QQC2.ToolTip.text !== ""; QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay }
-                QQC2.Button { text: "Ver todos"; onClicked: ventana.mostrarPanel("compilador"); QQC2.ToolTip.text: "El panel de problemas, con la causa y el registro (F4)"; QQC2.ToolTip.visible: hovered && QQC2.ToolTip.text !== ""; QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay }
+                QQC2.Button { text: "Ver todos"; onClicked: ventana.mostrarPanel("compilador"); QQC2.ToolTip.text: "F4"; QQC2.ToolTip.visible: hovered && QQC2.ToolTip.text !== ""; QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay }
             }
         }
 
@@ -223,7 +233,7 @@ QQC2.SplitView {
                     text: raiz.palabras > 0 ? raiz.palabras.toLocaleString(Qt.locale("es_PE"), "f", 0) + " palabras" : ""
                     font: Kirigami.Theme.smallFont
                     color: Kirigami.Theme.disabledTextColor
-                    QQC2.ToolTip.text: "Palabras del archivo abierto, sin órdenes ni comentarios"
+                    QQC2.ToolTip.text: "Sin órdenes ni comentarios"
                     QQC2.ToolTip.visible: zonaPalabras.hovered
                     HoverHandler { id: zonaPalabras }
                 }
@@ -235,7 +245,7 @@ QQC2.SplitView {
                     font: Kirigami.Theme.smallFont
                     padding: 0
                     onClicked: ventana.accion("comprobar.siguiente").disparar()
-                    QQC2.ToolTip.text: "Lo que se ve sin compilar; un clic va al siguiente (Ctrl+F8)"
+                    QQC2.ToolTip.text: "Siguiente aviso (Ctrl+F8)"
                     QQC2.ToolTip.visible: hovered
                     QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
                 }
@@ -261,8 +271,7 @@ QQC2.SplitView {
         puntoHabilitado: studio.visor.haySynctex
         onDobleClic: (pagina, x, y) => studio.visor.haciaCodigo(pagina, x, y)
         mensajeVacio: studio.proyectos.hayAbierto ? "Todavía no hay PDF" : "Ningún proyecto abierto"
-        explicacionVacia: studio.proyectos.hayAbierto ? "Compila el proyecto (F5 o Ctrl+B): el PDF aparece aquí y se recarga en cada compilación."
-                                                      : "Abre un proyecto en la página de proyectos (Ctrl+1)."
+        explicacionVacia: studio.proyectos.hayAbierto ? "Compila con F5." : ""
     }
 
     function buscar(reemplazar) { busqueda.abrir(reemplazar) }
@@ -326,7 +335,7 @@ QQC2.SplitView {
         id: confirmarSobrescribir
         property var editor: null
         title: "El archivo cambió en el disco"
-        subtitle: (editor ? editor.ruta.split("/").pop() : "") + " se modificó fuera de la ventana desde que lo abriste. Si guardas, lo que hay en el disco se pierde."
+        subtitle: (editor ? editor.ruta.split("/").pop() : "") + " cambió fuera. Guardar pisa lo que hay en el disco."
         standardButtons: Kirigami.Dialog.Cancel
         customFooterActions: [
             Kirigami.Action { text: "Recargar del disco"; icon.name: "view-refresh"; onTriggered: { confirmarSobrescribir.editor.recargarDesdeDisco(); confirmarSobrescribir.close() } },
@@ -335,6 +344,6 @@ QQC2.SplitView {
     }
     DialogoCambiosSinGuardar {
         id: confirmarCerrar
-        explicacion: "Si lo cierras sin guardar, esos cambios se pierden."
+        explicacion: "Los cambios sin guardar se pierden."
     }
 }
