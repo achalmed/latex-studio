@@ -9,6 +9,7 @@ actualizado: 2026-12-24
 
 | fecha | qué | dónde se ve |
 |---|---|---|
+| 2026-12-24 | **Ronda 2 de la modernización: menos texto y compilar lo escrito** (misma rama, sin fusionar ni empujar; decisiones §1.32 y §1.33): fuera los párrafos de ayuda fijos, las descripciones bajo cada interruptor de Ajustes, las pistas que repetían el rótulo y las instrucciones en los avisos; «Configurar Okular» y «Configurar TeXstudio» con un solo nombre; el primer problema bajo el editor ya no se corta (dos líneas y entero en la ayuda); ningún `Qt.alpha` suelto (`Diseno`); `BarraLateral.qml` dividido (`PestanaCitas`, `PestanaDatos`); los modos de Citas ya no ensanchan la barra; `suite.yml` dice gui-comun 4.6; **«Compilar» guarda antes lo que hay en el editor** (el autor compiló con cambios sin guardar y el PDF salió igual; se apaga en Ajustes); figuras del repo rehechas sobre la muestra; 396 pruebas, 6 nuevas | `tests/test_modernizacion.py` · `docs/decisiones.md` §1.32, §1.33 · `docs/figuras/` |
 | 2026-12-24 | **Modernización de la ventana** (programa de modernización del escritorio; rama `claude/modernizacion-d94703`, sin fusionar ni empujar; decisiones §1.31): el capturador ya no se cuelga en lote (con la carpeta de inicio temporal LuaTeX rehacía su base de fuentes en cada corrida, 39 s contra 1,4 s: ahora lleva su `TEXMFVAR` y un plazo, `--limite`); las rutas se cortan por la izquierda y con «~» (`EtiquetaRuta`); 31 controles sin texto con nombre accesible; Ctrl+B es una acción del menú Compilar, no un `Shortcut`; el panel inferior en tres grupos (`PanelTrabajo`: Problemas, Buscar, Actividad), cerrado en Proyectos y sin abrirse solo al compilar (se puede pedir en Ajustes); once menús en ocho sin perder órdenes; tarjetas con estado en icono y texto, rejilla con teclado (flechas, Intro, Espacio) y menú «Más»; contadores en cero sin color de alarma; 390 pruebas, 7 nuevas | `tests/test_modernizacion.py` · `tests/qml_estatico.py` · `docs/decisiones.md` §1.31 · capturas de antes y después en `meta/programa/08-mantenimiento/modernizacion-escritorio-2026-12-24/figuras/` |
 | 2026-12-23 | **Las herramientas de TeXstudio, en la ventana** (gui-comun 4.5; pedido del autor; fusionado en `main`): menús Formato, LaTeX, Matemáticas y Tablas; panel de símbolos; matriz celda por celda; vista previa de lo elegido; ir a la definición, usos y cambiar una etiqueta en todo el proyecto; buscar en el proyecto; comprobación de sintaxis sin compilar; fragmentos propios; marcadores, recorrido y análisis del texto | `docs/decisiones.md` §1.30; `tests/test_edicion_latex.py`, `tests/test_escritura.py` |
 | 2026-12-06 | **El repo de GitHub pasa a llamarse `latex-studio`** (antes `scripts_for_latex`): el nombre de GitHub dice el nombre real del proyecto. `origin` reapuntado, `meta/workspace.yml` y la documentación al día; GitHub redirige las URL viejas. Supera §1.5 y §1.6 de `docs/decisiones.md`, que daban el remoto por intocable. | `git remote -v`; `meta/workspace.yml` |
@@ -46,17 +47,16 @@ nada en curso
 
 ## Por hacer
 
-- 2026-12-24 · dueño: director · integrar `claude/modernizacion-d94703` en `main` (cuatro commits, sin empujar) y
-  regenerar `studio/suite.yml` con `python3 core/suites.py generar --aplicar` (aún dice gui-comun 3.0; la sesión no lo
-  hizo porque escribe en `~/Documents`).
-- 2026-12-24 · dueño: **el autor** · probar la ventana modernizada en la sesión real: el panel inferior en tres grupos
-  (F4), que no se abra solo al compilar (o encender Ajustes › «Abrir el panel al fallar»), los ocho menús, las tarjetas
-  con el teclado. Sin verificar por la sesión: contraste medido, letra a 14 pt, lector de pantalla (Orca), el menú
-  global de Plasma y un recorrido completo solo con teclado.
-- 2026-12-24 · dueño: director · lo que la modernización dejó sin hacer (diagnóstico del programa, §13): pasar a
-  `VentanaBase` (riesgo sin ganancia visible); el papel del PDF sin atenuar en oscuro y «Compilar» en rojo con Lliphi
-  (son de `gui-comun`: «Para promover» del programa); el mensaje del compilador en inglés que se corta en la franja;
-  dividir `BarraLateral.qml`; llevar los `Qt.alpha` y `font.pointSize` sueltos a `Diseno`.
+- 2026-12-24 · dueño: director · integrar `claude/modernizacion-d94703` en `main` (sin empujar) y regenerar el bloque
+  generado de `studio/README.md` con `python3 core/suites.py generar --aplicar` (`suite.yml` ya dice gui-comun 4.6).
+- 2026-12-24 · dueño: **el autor** · tras integrar, comprobar en la sesión real: que «Compilar» guarde y el PDF cambie;
+  cuánto tarda el proyecto que demoró (la ventana lo dice al terminar: «….pdf en N s»; su marco corrió una sola pasada
+  de LuaLaTeX, que es donde se va el tiempo); el lector de pantalla (Orca), Kvantum y el menú global de Plasma, que
+  sin pantalla no se pueden probar.
+- 2026-12-24 · dueño: director · para `gui-comun` y Lliphi («Para promover» del programa): con Lliphi Claro el naranja
+  y el verde de nivel dan 2,8:1 sobre el fondo y con Lliphi Oscuro el rojo 2,8:1 sobre la ventana (medido); el papel
+  del PDF sin atenuar en oscuro; «Compilar» en rojo con Lliphi; iconos de algunos botones que no se tiñen en oscuro.
+  A 1024 × 640 la ficha del proyecto queda estrecha y corta dos datos. No se pasó a `VentanaBase` (riesgo sin ganancia).
 - 2026-12-23 · dueño: **el autor** · usar en la sesión real lo que llegó de TeXstudio (menús nuevos, Ctrl+Alt+S, Ctrl+Alt+V, F3,
   Ctrl+Mayús+G) sobre un proyecto propio: la sesión lo probó solo con la muestra; lo que no convenza se anota aquí.
 - 2026-11-02 · dueño: director · fusionar en `main` el último tramo de `wip/2026-11-02-reingenieria` (la base
