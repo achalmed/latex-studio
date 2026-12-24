@@ -51,8 +51,8 @@ Kirigami.Dialog {
         QQC2.Label {
             Layout.fillWidth: true
             wrapMode: Text.WordWrap
-            text: dialogo.figura && dialogo.figura.altAprobado ? "El texto ya aprobado de esta figura. Puedes ajustarlo."
-                  : "Un borrador desde el indicador: léelo y corrígelo. Di qué muestra la figura (la tendencia, la comparación, el hallazgo), no cómo se ve."
+            text: dialogo.figura && dialogo.figura.altAprobado ? "Texto aprobado."
+                  : "Borrador: di qué muestra la figura, no cómo se ve."
         }
         QQC2.TextArea {
             id: alt
@@ -67,7 +67,7 @@ Kirigami.Dialog {
             wrapMode: Text.WordWrap
             font: Kirigami.Theme.smallFont
             color: Kirigami.Theme.disabledTextColor
-            text: "Quien lee con un lector de pantalla recibe la figura por su texto alternativo · W3C (2024, Calibre 10443); LaTeX Project (2025)"
+            text: "W3C (2024); LaTeX Project (2025)"
         }
     }
 }

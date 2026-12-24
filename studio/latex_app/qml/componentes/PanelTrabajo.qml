@@ -25,18 +25,18 @@ QQC2.Control {
 
     // los grupos y sus hojas, en orden; `orden` es el índice de cada hoja en la pila
     readonly property var grupos: [
-        { clave: "problemas", texto: "Problemas", icono: "dialog-warning-symbolic", descripcion: "Lo que hay que arreglar: del compilador, del estilo y de la sintaxis",
-          hojas: [{ clave: "compilador", texto: "Compilador", descripcion: "Errores y avisos de la última compilación, con su causa y su línea" },
-                  { clave: "revision", texto: "Revisión", descripcion: "Estilo y LaTeX del archivo abierto, con reglas citadas (Ctrl+Alt+R)" },
-                  { clave: "comprobacion", texto: "Comprobación", descripcion: "La sintaxis del archivo abierto, sin compilar" }] },
-        { clave: "buscar", texto: "Buscar", icono: "edit-find-symbolic", descripcion: "Buscar y reemplazar en todo el proyecto",
+        { clave: "problemas", texto: "Problemas", icono: "dialog-warning-symbolic", descripcion: "Errores y avisos",
+          hojas: [{ clave: "compilador", texto: "Compilador", descripcion: "De la última compilación" },
+                  { clave: "revision", texto: "Revisión", descripcion: "Estilo del archivo (Ctrl+Alt+R)" },
+                  { clave: "comprobacion", texto: "Comprobación", descripcion: "Sintaxis, sin compilar" }] },
+        { clave: "buscar", texto: "Buscar", icono: "edit-find-symbolic", descripcion: "En todo el proyecto",
           hojas: [{ clave: "buscar", texto: "Buscar en el proyecto" }] },
-        { clave: "actividad", texto: "Actividad", icono: "view-history-symbolic", descripcion: "Lo que la ventana hizo: registros, cola e historial",
-          hojas: [{ clave: "latex", texto: "Registro de LaTeX", descripcion: "El registro íntegro de la última compilación" },
-                  { clave: "cola", texto: "Cola", descripcion: "Lo que compila ahora y lo pendiente" },
-                  { clave: "historial", texto: "Historial", descripcion: "Cada compilación hecha desde la ventana" },
-                  { clave: "salida", texto: "Salida", descripcion: "Lo que escriben los programas que la ventana corre" },
-                  { clave: "aplicacion", texto: "Aplicación", descripcion: "El registro de la propia ventana, con la hora" }] }
+        { clave: "actividad", texto: "Actividad", icono: "view-history-symbolic", descripcion: "Registros, cola e historial",
+          hojas: [{ clave: "latex", texto: "Registro de LaTeX", descripcion: "De la última compilación" },
+                  { clave: "cola", texto: "Cola", descripcion: "En curso y pendientes" },
+                  { clave: "historial", texto: "Historial", descripcion: "Compilaciones anteriores" },
+                  { clave: "salida", texto: "Salida", descripcion: "De los programas" },
+                  { clave: "aplicacion", texto: "Aplicación", descripcion: "De la ventana" }] }
     ]
     readonly property var orden: ["compilador", "revision", "comprobacion", "buscar", "latex", "cola", "historial", "salida", "aplicacion"]
     property string grupo: "problemas"

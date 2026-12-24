@@ -78,7 +78,7 @@ Kirigami.Dialog {
             dialogo.esperando = false
             if (!dialogo.visible) return
             if (r.codigo === "ficha_cambiada") {
-                ventana.mensajes.mostrar("La ficha cambió fuera desde que la abriste: se recargó tal como está ahora.", "aviso")
+                ventana.mensajes.mostrar("La ficha cambió fuera: recargada.", "aviso")
                 dialogo.editar(dialogo.archivo)
                 return
             }
@@ -132,7 +132,7 @@ Kirigami.Dialog {
             QQC2.Label {
                 Layout.fillWidth: true
                 visible: dialogo.def.libro
-                text: dialogo.libro ? "Libro: " + dialogo.libro.titulo + (dialogo.libro.clave ? " · " + dialogo.libro.clave : "") : "Elige el libro de la ficha:"
+                text: dialogo.libro ? "Libro: " + dialogo.libro.titulo + (dialogo.libro.clave ? " · " + dialogo.libro.clave : "") : "Libro:"
                 font.weight: Font.Medium
                 elide: Text.ElideRight
             }
@@ -188,7 +188,7 @@ Kirigami.Dialog {
                     onActivated: { dialogo.categoriaPedida = currentText; dialogo.revision = null }
                 }
                 QQC2.Label { text: "Tema"; visible: dialogo.nueva }
-                QQC2.TextField { id: tema; Layout.fillWidth: true; Accessible.name: "Tema"; visible: dialogo.nueva; placeholderText: "dos a cuatro palabras (si no, sale de la cita)" }
+                QQC2.TextField { id: tema; Layout.fillWidth: true; Accessible.name: "Tema"; visible: dialogo.nueva; placeholderText: "dos a cuatro palabras" }
                 QQC2.Label { text: "Uso" }
                 QQC2.TextField { id: uso; Layout.fillWidth: true; Accessible.name: "Uso"; placeholderText: "la parte del escrito que respalda" }
             }
@@ -259,9 +259,9 @@ Kirigami.Dialog {
                 QQC2.Label {
                     Layout.fillWidth: true
                     wrapMode: Text.WordWrap
-                    text: !dialogo.revisada ? "" : "Al guardar se escribe fuentes/fichas/" + dialogo.revision.archivo
-                          + (dialogo.revision.renombra ? " (antes " + dialogo.revision.antes + ", que se retira)" : "")
-                          + (dialogo.revision.nueva_fuente ? "; el libro aún no es fuente del escrito: se añade a fuentes.yml y a references.bib" : "")
+                    text: !dialogo.revisada ? "" : "Escribe fuentes/fichas/" + dialogo.revision.archivo
+                          + (dialogo.revision.renombra ? " (reemplaza a " + dialogo.revision.antes + ")" : "")
+                          + (dialogo.revision.nueva_fuente ? " y añade el libro a fuentes.yml y references.bib" : "")
                           + ". El texto del documento no se toca."
                 }
                 Repeater {

@@ -52,12 +52,7 @@ Kirigami.Dialog {
         background: Item {}
         RowLayout {
             anchors.fill: parent
-            QQC2.Label {
-                Layout.fillWidth: true
-                text: "Se pone en el cursor; nada se escribe hasta que guardes."
-                font: Kirigami.Theme.smallFont
-                color: Kirigami.Theme.disabledTextColor
-            }
+            Item { Layout.fillWidth: true }
             QQC2.Button { text: "Cerrar"; onClicked: dialogo.close() }
             BotonPrincipal {
                 text: "Insertar"; icon.name: "insert-text-symbolic";

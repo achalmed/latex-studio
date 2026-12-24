@@ -26,13 +26,13 @@ Kirigami.Dialog {
 
     function copiar() { studio.sistema.copiarTexto(dialogo.prompt.prompt); ventana.mensajes.mostrar("Prompt copiado: pégalo en tu chat.", "positivo") }
 
-    title: "Ayuda de la IA" + (prompt && prompt.titulo ? " — " + prompt.titulo : "")
+    title: "Ayuda de la IA" + (prompt && prompt.titulo ? ": " + prompt.titulo : "")
     preferredWidth: Kirigami.Units.gridUnit * 44
     preferredHeight: Kirigami.Units.gridUnit * 38
     standardButtons: Kirigami.Dialog.Close
 
     function abrirPara(e, texto) {
-        if (!e) { ventana.mensajes.mostrar("Abre la parte del escrito que quieres trabajar.", "aviso"); return }
+        if (!e) { ventana.mensajes.mostrar("Ningún archivo abierto.", "aviso"); return }
         editor = e; componente = ""; prompt = null; pegado = null; revision = null; respuesta.text = texto || ""; pendiente = texto || ""
         esperando = true
         a.pedirPrompt(e.ruta, "")
@@ -77,7 +77,7 @@ Kirigami.Dialog {
                 const area = dialogo.editor.area
                 const antes = dialogo.pegado.antes
                 const i = area.text.indexOf(antes)
-                if (i < 0) { ventana.mensajes.mostrar("La parte cambió en el editor desde que lo comprobaste: vuelve a comprobarlo.", "aviso"); return }
+                if (i < 0) { ventana.mensajes.mostrar("El texto cambió: compruébalo de nuevo.", "aviso"); return }
                 area.remove(i, i + antes.length)
                 area.insert(i, dialogo.pegado.despues)
                 dialogo.editor.seleccionar(i, i + dialogo.pegado.despues.length)
@@ -89,8 +89,7 @@ Kirigami.Dialog {
                                                  prompt: { titulo: f.titulo || "", ruta: f.ruta || "", version: f.version || "",
                                                            componente: dialogo.componente, texto: dialogo.prompt ? dialogo.prompt.prompt || "" : "" },
                                                  antes: antes, despues: dialogo.pegado.despues })
-                ventana.mensajes.mostrar("Cambio puesto en el editor" + (registra ? " y su uso, registrado" : "")
-                                         + ": revísalo y guarda con Ctrl+S (Ctrl+Z lo deshace).", "positivo")
+                ventana.mensajes.mostrar("Cambio puesto en el editor" + (registra ? " y su uso, registrado" : "") + ".", "positivo")
                 dialogo.close()
             }
         }
@@ -156,9 +155,9 @@ Kirigami.Dialog {
                 visible: !!dialogo.revision && dialogo.revision.sensible === true
                 type: dialogo.revision && dialogo.revision.nivel === "alto" ? Kirigami.MessageType.Error : Kirigami.MessageType.Warning
                 text: !dialogo.revision ? "" : dialogo.revision.error ? "No se pudo revisar el prompt (" + dialogo.revision.error + "). ¿Lo copias igual?"
-                      : "El prompt parece llevar datos que no deben salir de la máquina: "
+                      : "El prompt lleva datos sensibles: "
                         + (dialogo.revision.hallazgos || []).slice(0, 4).map(h => h.tipo + (h.linea > 0 ? " (línea " + h.linea + ")" : "")).join(", ")
-                        + ((dialogo.revision.total || 0) > 4 ? " y " + (dialogo.revision.total - 4) + " más" : "") + ". Quítalos antes de pegarlo en un chat externo."
+                        + ((dialogo.revision.total || 0) > 4 ? " y " + (dialogo.revision.total - 4) + " más" : "") + "."
                 actions: [
                     Kirigami.Action { text: "Copiar de todos modos"; icon.name: "edit-copy"; onTriggered: { dialogo.revision = null; dialogo.copiar() } },
                     Kirigami.Action { text: "No copiar"; icon.name: "dialog-cancel"; onTriggered: dialogo.revision = null }

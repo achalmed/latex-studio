@@ -28,7 +28,7 @@ ColumnLayout {
             required property var model
             width: lista.width
             icon.name: model.icono
-            text: model.nombre + " — " + model.estado + (model.detalle ? " · " + model.detalle : "")
+            text: model.nombre + " · " + model.estado + (model.detalle ? " · " + model.detalle : "")
             onDoubleClicked: studio.interfaz.pedir("abrir_proyecto", { ruta: model.ruta })
             QQC2.ToolTip.text: model.ruta
             QQC2.ToolTip.visible: hovered
@@ -38,7 +38,6 @@ ColumnLayout {
             anchors.centerIn: parent
             visible: lista.count === 0
             text: "La cola está vacía"
-            explanation: "Marca varios proyectos en la página de proyectos y pulsa Compilar (Ctrl+Mayús+F5)."
         }
     }
 }

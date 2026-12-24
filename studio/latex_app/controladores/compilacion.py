@@ -119,7 +119,7 @@ class Compilacion(QObject):
     def lanzar(self, ruta: str, que: str) -> bool:
         ruta = self._objetivo(ruta)
         if not ruta:
-            self.aviso.emit("Abre un proyecto (Ctrl+O o doble clic en la página de proyectos).", "aviso")
+            self.aviso.emit("Ningún proyecto abierto.", "aviso")
             return False
         if self._worker is not None or self.tareas.activa:
             self._pendientes.append((ruta, que))
@@ -189,7 +189,7 @@ class Compilacion(QObject):
         ruta, que = self._ruta, self._que
         segundos = time.monotonic() - self._inicio
         if que == "simular":
-            self.aviso.emit(f"Simulación de {Path(ruta).name}: la orden está en la salida (F4).", "informacion")
+            self.aviso.emit(f"Simulación de {Path(ruta).name}: la orden está en Salida.", "informacion")
         elif que == "limpiar":
             self.proyectos.refrescar(ruta, en_curso=False)
             self.aviso.emit(f"Auxiliares de {Path(ruta).name} eliminados." if codigo == 0 else
@@ -212,7 +212,7 @@ class Compilacion(QObject):
             elif ok:
                 self.aviso.emit(f"{p.job if p is not None else Path(ruta).stem}.pdf en {segundos:.1f} s · {detalle}.", "positivo" if not n_err and not n_av else "informacion")
             else:
-                self.aviso.emit(f"{Path(ruta).name} no compiló ({segundos:.1f} s) · {detalle}: revisa Problemas (F8 va al siguiente).", "error")
+                self.aviso.emit(f"{Path(ruta).name} no compiló ({segundos:.1f} s) · {detalle}.", "error")
             filas = self._cola.todas()
             for i, f in enumerate(filas):
                 if f["ruta"] == ruta and f["estado"] == "compilando":
@@ -232,7 +232,7 @@ class Compilacion(QObject):
         if lote["total"] <= 0:
             return
         if lote["fallos"]:
-            self.aviso.emit(f"Cola terminada: {lote['ok']} de {lote['total']} compilaron; fallaron {', '.join(lote['fallos'])} (F4 › Actividad › Cola).", "error")
+            self.aviso.emit(f"Cola terminada: {lote['ok']} de {lote['total']} compilaron; fallaron {', '.join(lote['fallos'])}.", "error")
         else:
             self.aviso.emit(f"Cola terminada: los {lote['total']} proyectos compilaron.", "positivo")
 
@@ -417,8 +417,8 @@ class Compilacion(QObject):
             self._origen, self._registro_texto, self._ruta_problemas = "revisión de dependencias", "", p.principal
             self.problemasCambiados.emit()
             if filas:
-                self.aviso.emit(f"Dependencias de {p.nombre}: {len(filas)} problema(s); están en Problemas.", "aviso")
+                self.aviso.emit(f"Dependencias de {p.nombre}: {len(filas)} problema(s).", "aviso")
             else:
-                self.aviso.emit(f"Dependencias de {p.nombre}: todo está (clase, paquetes, archivos, {p.texto_motor()}).", "positivo")
+                self.aviso.emit(f"Dependencias de {p.nombre}: completas.", "positivo")
 
         self.tareas.funcion(f"Revisando las dependencias de {p.nombre}", trabajo, al_terminar=fin)

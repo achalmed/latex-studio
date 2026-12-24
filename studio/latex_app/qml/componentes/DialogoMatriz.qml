@@ -47,7 +47,7 @@ Kirigami.Dialog {
             QQC2.Button {
                 text: "Asistente de pregunta"; icon.name: "help-hint"
                 visible: !!dialogo.m.puede.pregunta
-                QQC2.ToolTip.text: "De un tema a una pregunta en cuatro pasos; se guarda en la matriz"
+                QQC2.ToolTip.text: "Cuatro pasos"
                 onClicked: { dialogo.close(); dialogoPregunta.abrir() }
                 QQC2.ToolTip.visible: hovered && QQC2.ToolTip.text !== ""
                 QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
@@ -60,7 +60,7 @@ Kirigami.Dialog {
             BotonPrincipal {
                 text: "Crear la matriz"; icon.name: "document-new-symbolic";
                 visible: !dialogo.r.existe && !!dialogo.m.puede.nueva && !dialogo.m.leyendo
-                QQC2.ToolTip.text: "Un matriz.yml con su forma, para llenarlo en el editor o con el asistente"
+                QQC2.ToolTip.text: "Crea matriz.yml"
                 onClicked: dialogo.m.crear()
                 QQC2.ToolTip.visible: hovered && QQC2.ToolTip.text !== ""
                 QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
@@ -70,7 +70,7 @@ Kirigami.Dialog {
                 visible: dialogo.r.existe && !!dialogo.m.puede.cuadro
                 enabled: !(dialogo.r.cuadro && dialogo.r.cuadro.al_dia) && !dialogo.m.leyendo
                 opacity: enabled ? 1 : 0.5
-                QQC2.ToolTip.text: "Escribe " + (dialogo.r.cuadro ? dialogo.r.cuadro.archivo || "el cuadro" : "el cuadro") + " desde la matriz (no pisa uno escrito a mano)"
+                QQC2.ToolTip.text: "Escribe " + (dialogo.r.cuadro ? dialogo.r.cuadro.archivo || "el cuadro" : "el cuadro") + " desde la matriz"
                 onClicked: dialogo.m.generarCuadro()
                 QQC2.ToolTip.visible: hovered && QQC2.ToolTip.text !== ""
                 QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
@@ -118,8 +118,7 @@ Kirigami.Dialog {
                 Layout.fillWidth: true
                 visible: !dialogo.r.existe && !dialogo.m.leyendo && !dialogo.r.error
                 icon.name: "view-list-details-symbolic"
-                text: "El proyecto no tiene matriz de consistencia"
-                explanation: "Créala o empieza por el asistente de pregunta: cada hipótesis tendrá su indicador y su sección, y lo huérfano se verá aquí y en «Antes de entregar»."
+                text: "Sin matriz de consistencia"
             }
             QQC2.BusyIndicator { Layout.alignment: Qt.AlignHCenter; visible: dialogo.m.leyendo && !dialogo.r.existe; running: visible }
             Kirigami.InlineMessage {

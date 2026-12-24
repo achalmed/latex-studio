@@ -90,6 +90,52 @@ def test_el_panel_inferior_agrupa_en_tres():
 
 
 # ------------------------------------------------------------------ la ventana abierta
+# ---------------------------------------------------------------------------------------- el texto de la ventana (ronda 2)
+# El autor pidió menos letras: rótulos cortos, sin párrafos de ayuda en la vista ni tono de asistente. Lo vigilan un tope
+# de longitud para todo texto del QML y de las descripciones de las acciones, y la ausencia de los giros retirados.
+TOPE_QML = 90            # una frase de un diálogo de confirmación; un rótulo o una pista quedan muy por debajo
+TOPE_DESCRIPCION = 60    # la pista de una acción (menú, paleta)
+GIROS = re.compile(r"Aquí puedes|Puedes |Listo[:.!]|[Rr]ecuerda|[Tt]en en cuenta|no te preocupes|¡|Pulsa |para que lo revises")
+
+
+def _cadenas(texto: str):
+    return re.findall(r'"((?:[^"\\]|\\.)*)"', texto)
+
+
+def test_el_texto_de_la_ventana_es_corto():
+    largas, giros, rayas = [], [], []
+    for archivo in sorted(QML.rglob("*.qml")):
+        for n, linea in enumerate(sin_comentarios(archivo.read_text(encoding="utf-8")).splitlines(), start=1):
+            for cadena in _cadenas(linea):
+                if " " not in cadena:
+                    continue
+                if len(cadena) > TOPE_QML:
+                    largas.append(f"{archivo.name}:{n} ({len(cadena)})")
+                if GIROS.search(cadena):
+                    giros.append(f"{archivo.name}:{n} {cadena[:50]}")
+                if " — " in cadena and "LaTeX Studio" not in cadena:     # el título de la ventana sí la lleva (KDE)
+                    rayas.append(f"{archivo.name}:{n}")
+    assert largas == [] and giros == [] and rayas == []
+
+
+def test_las_descripciones_de_las_acciones_son_cortas():
+    fuente = (STUDIO / "latex_app" / "aplicacion.py").read_text(encoding="utf-8")
+    pistas = ["".join(_cadenas(x)) for x in re.findall(r'descripcion=((?:\s*"(?:[^"\\]|\\.)*")+)', fuente)]
+    assert len(pistas) > 30
+    assert [p for p in pistas if len(p) > TOPE_DESCRIPCION or GIROS.search(p)] == []
+
+
+def test_el_mensaje_del_compilador_no_se_corta_en_la_franja():
+    texto = (QML / "componentes" / "EspacioEscritura.qml").read_text(encoding="utf-8")
+    bloque = texto[texto.index('objectName: "mensajeFranja"'):][:500]
+    assert "wrapMode: Text.WordWrap" in bloque and "maximumLineCount: 2" in bloque and "QQC2.ToolTip.text: text" in bloque
+
+
+def test_los_tonos_salen_del_sistema_de_diseno():
+    sueltos = [a.name for a in sorted(QML.rglob("*.qml")) if "Qt.alpha(" in sin_comentarios(a.read_text(encoding="utf-8"))]
+    assert sueltos == []
+
+
 VENTANA = r"""
 import sys, json, time; sys.path.insert(0, sys.argv[1])
 from latex_app import aplicacion

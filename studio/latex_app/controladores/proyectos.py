@@ -125,7 +125,7 @@ class Proyectos(QObject):
         raices = self.ajustes.raices()
         if not raices:
             self._poner([])
-            self.aviso.emit("No hay carpetas de trabajo: añade una en Ajustes › Carpetas de trabajo (Ctrl+Mayús+O).", "aviso")
+            self.aviso.emit("Sin carpetas de trabajo (Ctrl+Mayús+O).", "aviso")
             return
         profundidad, despacho, cache = self.ajustes.profundidad, self.ajustes.despacho(), self._cache
         registro_de = self.registro_de

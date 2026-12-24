@@ -273,8 +273,7 @@ Kirigami.Dialog {
                     width: parent.width - Kirigami.Units.gridUnit * 2
                     visible: parent.count === 0
                     text: raiz.tipo === "cita" ? "Sin entradas en los .bib del proyecto" : "Sin etiquetas en el proyecto"
-                    explanation: raiz.tipo === "cita" ? "Añade un .bib con \\addbibresource." : "Una figura, tabla o sección con \\label aparece aquí."
-                }
+                                    }
             }
         }
 

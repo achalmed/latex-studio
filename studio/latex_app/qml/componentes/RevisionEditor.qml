@@ -40,13 +40,13 @@ ColumnLayout {
             font: Kirigami.Theme.smallFont
             color: Kirigami.Theme.disabledTextColor
             text: studio.revisor.revisando ? "Revisando…"
-                  : studio.revisor.ruta ? studio.revisor.ruta.split("/").pop() + (raiz.r.perfil && raiz.r.perfil.nombre ? " · lector: " + raiz.r.perfil.nombre : "") + " · sugiere, no cambia nada"
+                  : studio.revisor.ruta ? studio.revisor.ruta.split("/").pop() + (raiz.r.perfil && raiz.r.perfil.nombre ? " · lector: " + raiz.r.perfil.nombre : "")
                   : ""
         }
         QQC2.Button {
             text: "Revisar"; icon.name: "tools-check-spelling"; flat: true
             enabled: studio.revisor.disponible && !!ventana.editor() && !studio.revisor.revisando
-            QQC2.ToolTip.text: "El archivo abierto, con lo que aún no guardaste (Ctrl+Alt+R)"
+            QQC2.ToolTip.text: "Ctrl+Alt+R"
             QQC2.ToolTip.visible: hovered
             onClicked: raiz.revisar()
         }
@@ -69,10 +69,9 @@ ColumnLayout {
                 width: parent.width - Kirigami.Units.gridUnit * 4
                 visible: lista.count === 0
                 icon.name: studio.revisor.ruta && !raiz.r.error ? "checkmark-symbolic" : "dialog-information-symbolic"
-                text: !studio.revisor.disponible ? "El marco del proyecto no declara un revisor"
+                text: !studio.revisor.disponible ? "El marco no declara revisor"
                       : !studio.revisor.ruta ? "Sin revisar todavía" : "Nada que sugerir"
-                explanation: studio.revisor.disponible && !studio.revisor.ruta ? "Guarda el archivo o pulsa «Revisar» (Ctrl+Alt+R)." : ""
-            }
+                            }
             delegate: QQC2.ItemDelegate {
                 id: fila
                 required property var modelData

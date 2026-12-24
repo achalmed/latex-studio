@@ -12,7 +12,7 @@ import GuiComun
 DialogoAjustes {
     id: dialogo
     readonly property var c: studio.configuracion
-    title: "Configurar el documento" + (c.nombre ? " — " + c.nombre : "")
+    title: "Configurar el documento" + (c.nombre ? ": " + c.nombre : "")
     preferredWidth: Kirigami.Units.gridUnit * 48
     preferredHeight: Kirigami.Units.gridUnit * 34
     modulos: c.secciones.map((s, i) => ({ titulo: s.titulo, icono: s.icono, pagina: paginaSeccion, indice: i }))
@@ -142,7 +142,7 @@ DialogoAjustes {
             QQC2.Label {
                 Layout.fillWidth: true
                 wrapMode: Text.WordWrap
-                text: "Se escribirán estos cambios en el preámbulo (líneas con − salen, con + entran). Nada más del documento se toca."
+                text: "Cambios en el preámbulo:"
             }
             QQC2.ScrollView {
                 Layout.fillWidth: true

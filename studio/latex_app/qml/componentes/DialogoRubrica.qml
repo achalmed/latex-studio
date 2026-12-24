@@ -67,7 +67,7 @@ Kirigami.Dialog {
                 Layout.fillWidth: true
                 visible: dialogo.r.cambio === true
                 type: Kirigami.MessageType.Warning
-                text: "La rúbrica cambió desde que te autoevaluaste: revisa los puntajes."
+                text: "La rúbrica cambió: revisa los puntajes."
             }
             Kirigami.InlineMessage {
                 Layout.fillWidth: true
@@ -79,8 +79,7 @@ Kirigami.Dialog {
                 Layout.fillWidth: true
                 visible: !dialogo.r.hay && !dialogo.r.error
                 icon.name: "view-task-symbolic"
-                text: "Este documento no tiene rúbrica"
-                explanation: "Si es de un curso, el marco la toma del registro del proyecto (la del docente); si no, de su tipo."
+                text: "Sin rúbrica"
             }
 
             Repeater {
@@ -133,7 +132,7 @@ Kirigami.Dialog {
                         Layout.minimumHeight: Kirigami.Units.gridUnit * 3
                         wrapMode: TextEdit.Wrap
                         text: criterio.c.justificacion
-                        placeholderText: "Por qué ese nivel: lo que se ve en el trabajo (sección, página, ejemplo)"
+                        placeholderText: "Justificación"
                         Accessible.name: "Justificación de «" + criterio.c.nombre + "»"
                     }
                     RowLayout {

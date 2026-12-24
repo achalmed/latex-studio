@@ -79,7 +79,7 @@ Kirigami.Dialog {
                 text: "Revisar"; icon.name: "tools-check-spelling"
                 visible: dialogo.ultimo
                 enabled: !dialogo.esperando
-                QQC2.ToolTip.text: "Los avisos del marco sobre lo escrito; no escribe nada"
+                QQC2.ToolTip.text: "No escribe nada"
                 onClicked: { dialogo.esperando = true; dialogo.m.pregunta(dialogo.valores, false) }
                 QQC2.ToolTip.visible: hovered && QQC2.ToolTip.text !== ""
                 QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
@@ -89,7 +89,7 @@ Kirigami.Dialog {
                 visible: dialogo.ultimo
                 enabled: !dialogo.esperando && !!dialogo.revision && dialogo.revision.ok === true
                 opacity: enabled ? 1 : 0.5
-                QQC2.ToolTip.text: "Escribe la pregunta en matriz.yml (con copia .bak); revisa antes"
+                QQC2.ToolTip.text: "Escribe matriz.yml, con copia .bak"
                 onClicked: { dialogo.esperando = true; dialogo.m.pregunta(dialogo.valores, true) }
                 QQC2.ToolTip.visible: hovered && QQC2.ToolTip.text !== ""
                 QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
@@ -176,7 +176,7 @@ Kirigami.Dialog {
             Layout.fillWidth: true
             visible: !!dialogo.revision && dialogo.revision.ok === true && (dialogo.revision.avisos || []).length === 0
             type: Kirigami.MessageType.Positive
-            text: "La pregunta delimita lo que debe. Puedes guardarla en la matriz."
+            text: "Pregunta delimitada."
         }
         Kirigami.InlineMessage {
             Layout.fillWidth: true

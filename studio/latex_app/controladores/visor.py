@@ -60,11 +60,11 @@ class Visor(VisorPdf):
             self.aviso.emit("No hay PDF: compila el proyecto (F5).", "aviso")
             return False
         if not self.haySynctex:
-            self.aviso.emit("Este PDF no tiene SyncTeX (el compilador del proyecto no lo genera, o se limpiaron los auxiliares).", "aviso")
+            self.aviso.emit("Este PDF no tiene SyncTeX.", "aviso")
             return False
         r = vs.hacia_pdf(Path(self._pdf), Path(archivo), linea, columna, self._synctex_dir)
         if r is None:
-            self.aviso.emit(f"SyncTeX no encontró la línea {linea} de {Path(archivo).name} en el PDF (¿el PDF es anterior al cambio?).", "aviso")
+            self.aviso.emit(f"SyncTeX no encontró la línea {linea} de {Path(archivo).name} en el PDF.", "aviso")
             return False
         self.marcarRecuadro(r["pagina"], r["x"], r["y"], r["ancho"], r["alto"])
         return True

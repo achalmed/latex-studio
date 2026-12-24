@@ -88,9 +88,9 @@ VentanaStudio {
     function renombrarEtiqueta() {
         const e = editor()
         const q = e ? studio.escritura.enCursor(e.area.text, e.area.cursorPosition) : ({})
-        if (q.tipo !== "etiqueta") { mensajes.mostrar("Pon el cursor en una \\label o en una \\ref.", "informacion"); return }
+        if (q.tipo !== "etiqueta") { mensajes.mostrar("El cursor no está en una etiqueta.", "informacion"); return }
         dialogoNombre.pedir({ titulo: "Cambiar la etiqueta «" + q.valor + "»", etiqueta: "Nombre nuevo", valor: q.valor, aceptar: "Cambiar",
-                              explicacion: "En su \\label y en todas sus referencias del proyecto. Los archivos quedan abiertos y sin guardar, para que lo revises." }, t => {
+                              explicacion: "Cambia su \\label y sus referencias; nada se guarda." }, t => {
             if (t === q.valor) return
             const error = studio.escritura.etiquetaLibre(t)
             if (error) { mensajes.mostrar(error, "aviso"); return }
@@ -140,7 +140,7 @@ VentanaStudio {
             case "definicion": ventana.irADefinicion(); break
             case "usos": {
                 const q = e ? studio.escritura.enCursor(e.area.text, e.area.cursorPosition) : ({})
-                if (!q.patron) { ventana.mensajes.mostrar("Pon el cursor en una etiqueta, una cita o una orden.", "informacion"); break }
+                if (!q.patron) { ventana.mensajes.mostrar("Nada que buscar bajo el cursor.", "informacion"); break }
                 ventana.mostrarPanel("buscar")
                 studio.busqueda.buscar(q.patron, true, true, false, espacio.abiertos())
                 break
@@ -148,7 +148,7 @@ VentanaStudio {
             case "renombrar_etiqueta": ventana.renombrarEtiqueta(); break
             case "renombrar_entorno":
                 if (e) dialogoNombre.pedir({ titulo: "Cambiar el entorno", etiqueta: "Nombre", sugerencias: studio.escritura.entornos, aceptar: "Cambiar",
-                                             explicacion: "Cambia el \\begin y el \\end del entorno donde está el cursor." }, t => ordenes.operar("entorno.renombrar", t))
+                                             explicacion: "El \\begin y el \\end del cursor." }, t => ordenes.operar("entorno.renombrar", t))
                 break
             case "documentacion": {
                 const q = e ? studio.escritura.enCursor(e.area.text, e.area.cursorPosition) : ({})
@@ -206,7 +206,7 @@ VentanaStudio {
         }
     }
     function cerrarProyecto() {
-        if (studio.editor.hayModificados) { ventana.mensajes.mostrar("Hay archivos con cambios sin guardar: guárdalos (Ctrl+Mayús+S) o ciérralos antes.", "aviso"); return }
+        if (studio.editor.hayModificados) { ventana.mensajes.mostrar("Hay cambios sin guardar.", "aviso"); return }
         studio.editor.cerrarTodos()
         p.cerrar()
         studio.interfaz.fijarVista("proyectos")
@@ -244,8 +244,7 @@ VentanaStudio {
         function onCitado(texto) { if (texto) ventana.insertar(texto) }
         function onPedirConfirmacion(id, titulo, clave) {
             ventana.confirmacion.pedir({ titulo: "Citar «" + titulo + "»",
-                                         consecuencias: "Todavía no es fuente de este documento: se añade a sus fuentes (fuentes/fuentes.yml) con la clave " + clave
-                                                        + " y se regenera su references.bib; luego se cita en el cursor. El texto no se toca.",
+                                         consecuencias: "Se añade a fuentes/fuentes.yml como " + clave + " y se regenera references.bib.",
                                          operacionTexto: "escritura", textoAceptar: "Añadir y citar", icono: "format-text-blockquote" },
                                        () => studio.biblioteca.citarAplicando(id))
         }
@@ -280,8 +279,7 @@ VentanaStudio {
             spacing: Kirigami.Units.smallSpacing
 
             // --- Proyectos
-            QQC2.Label { visible: !ventana.escribiendo; text: "Tus documentos"; font.weight: Font.Medium }
-            QQC2.Label { visible: !ventana.escribiendo; text: ventana.resumen; color: Kirigami.Theme.disabledTextColor; font: Kirigami.Theme.smallFont }
+            QQC2.Label { visible: !ventana.escribiendo; text: "Documentos"; font.weight: Font.Medium }
 
             // --- Escritura
             QQC2.ToolButton {
@@ -290,7 +288,7 @@ VentanaStudio {
                 text: "Documentos"                       // con su rótulo: una flecha sola no decía adónde volvía
                 Accessible.name: "Volver a tus documentos"
                 onClicked: studio.interfaz.fijarVista("proyectos")
-                QQC2.ToolTip.text: "Volver a tus documentos (Ctrl+1)"
+                QQC2.ToolTip.text: "Ctrl+1"
                 QQC2.ToolTip.visible: hovered
                 QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
             }
@@ -345,7 +343,7 @@ VentanaStudio {
                 text: "Compilar"
                 icon.name: "run-build-symbolic"
                 onClicked: ventana.accion("compilar.compilar").disparar()
-                QQC2.ToolTip.text: "Compilar con su compilador y su motor (F5 o Ctrl+B)"
+                QQC2.ToolTip.text: "F5"
                 QQC2.ToolTip.visible: hovered
                 QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
             }
@@ -354,7 +352,7 @@ VentanaStudio {
                 text: "Detener"
                 icon.name: "process-stop"
                 onClicked: ventana.accion("compilar.cancelar").disparar()
-                QQC2.ToolTip.text: "Detener la compilación (Esc)"
+                QQC2.ToolTip.text: "Esc"
                 QQC2.ToolTip.visible: hovered
                 QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
             }
@@ -362,7 +360,7 @@ VentanaStudio {
                 visible: ventana.escribiendo
                 text: "Configurar"
                 icon.name: "document-properties"
-                QQC2.ToolTip.text: "Título, autor, tema y opciones de la clase (Ctrl+Alt+D)"
+                QQC2.ToolTip.text: "Ctrl+Alt+D"
                 onClicked: studio.interfaz.pedir("configurar_documento", { ruta: p.principal })
                 QQC2.ToolTip.visible: hovered && QQC2.ToolTip.text !== ""
                 QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
@@ -371,7 +369,7 @@ VentanaStudio {
                 visible: ventana.escribiendo && studio.datos.productor !== ""
                 text: studio.datos.productor
                 icon.name: "office-chart-bar"
-                QQC2.ToolTip.text: "Hacer o rehacer las figuras y tablas de este documento"
+                QQC2.ToolTip.text: "Rehacer figuras y tablas"
                 onClicked: studio.datos.abrirProductor()
                 QQC2.ToolTip.visible: hovered && QQC2.ToolTip.text !== ""
                 QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
@@ -380,25 +378,25 @@ VentanaStudio {
                 visible: ventana.escribiendo
                 text: "PDF"
                 icon.name: "document-preview"
-                QQC2.ToolTip.text: "Mostrar u ocultar el PDF al lado del código (F7)"
+                QQC2.ToolTip.text: "F7"
                 onClicked: studio.interfaz.pedir("alternar_pdf", {})
                 QQC2.ToolTip.visible: hovered && QQC2.ToolTip.text !== ""
                 QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
             }
 
-            QQC2.Button { visible: !ventana.escribiendo; text: "Nuevo documento"; icon.name: "document-new"; QQC2.ToolTip.text: "Un informe, una tesis, un artículo… con la estructura de su marco (Ctrl+N)"
+            QQC2.Button { visible: !ventana.escribiendo; text: "Nuevo documento"; icon.name: "document-new"; QQC2.ToolTip.text: "Ctrl+N"
                    onClicked: studio.interfaz.pedir("nuevo_documento", {})
                    QQC2.ToolTip.visible: hovered && QQC2.ToolTip.text !== ""
                    QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
                    icon.color: Kirigami.Theme.textColor }
             QQC2.Button { visible: !ventana.escribiendo; text: "Abrir un .tex"; icon.name: "document-open"; QQC2.ToolTip.text: "Ctrl+O"; onClicked: studio.interfaz.pedir("abrir_tex", {}); QQC2.ToolTip.visible: hovered && QQC2.ToolTip.text !== ""; QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay }
-            QQC2.Button { visible: !ventana.escribiendo; text: "Compilar los marcados"; icon.name: "run-build"; QQC2.ToolTip.text: "Marca con Ctrl+clic; se compilan uno tras otro (Ctrl+Mayús+F5)"
+            QQC2.Button { visible: !ventana.escribiendo; text: "Compilar los marcados"; icon.name: "run-build"; QQC2.ToolTip.text: "Ctrl+Mayús+F5"
                    onClicked: paginaProyectos.compilarMarcados()
                    QQC2.ToolTip.visible: hovered && QQC2.ToolTip.text !== ""
                    QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
                    icon.color: Kirigami.Theme.textColor }
             QQC2.Button { visible: !ventana.escribiendo && p.hayAbierto; text: "Volver a " + (p.hayAbierto ? (p.abierto.titulo || p.nombreAbierto) : "")
-                   icon.name: "go-next"; onClicked: studio.interfaz.fijarVista("escritura"); QQC2.ToolTip.text: "El documento abierto (Ctrl+2)"
+                   icon.name: "go-next"; onClicked: studio.interfaz.fijarVista("escritura"); QQC2.ToolTip.text: "Ctrl+2"
                    QQC2.ToolTip.visible: hovered && QQC2.ToolTip.text !== ""
                    QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
                    icon.color: Kirigami.Theme.textColor }
@@ -410,7 +408,7 @@ VentanaStudio {
                 text: "Todas las órdenes"
                 display: QQC2.AbstractButton.IconOnly
                 Accessible.name: text
-                QQC2.ToolTip.text: text + " (también Ctrl+K)"
+                QQC2.ToolTip.text: text + " (Ctrl+K)"
                 QQC2.ToolTip.visible: hovered
                 onClicked: menuTodo.popup()
                 MenuAcciones { id: menuTodo; acciones: ventana.acciones; conAtajos: true; elementos: ventana.acciones ? ventana.acciones.menus : [] }
@@ -428,7 +426,7 @@ VentanaStudio {
         onInsertarDatos: texto => ventana.insertar(texto)
         onInsertarFigura: figura => dialogoAlt.abrir(figura)
         onActualizarDatos: ventana.confirmacion.pedir({ titulo: "Actualizar los datos del proyecto",
-                                                        consecuencias: "Lleva el proyecto a la última versión de sus paquetes (su ficha) y vuelve a escribir sus figuras, tablas y cifras importadas. El texto del documento no se toca.",
+                                                        consecuencias: "Actualiza sus paquetes y regenera figuras, tablas y cifras. El texto no cambia.",
                                                         operacionTexto: "actualización", textoAceptar: "Actualizar", icono: "view-refresh" },
                                                       () => studio.datos.actualizar())
     }
@@ -461,16 +459,16 @@ VentanaStudio {
             iconoVacio: c.origenRegistro !== "" && c.nProblemas === 0 && studio.proyectos.hayAbierto ? "checkmark-symbolic" : "dialog-information-symbolic"
             mensajeVacio: !studio.proyectos.hayAbierto ? "Ningún proyecto abierto"
                           : c.origenRegistro === "" ? "Sin registro todavía" : c.nProblemas === 0 ? "Sin errores ni avisos" : "Todos los problemas están filtrados"
-            explicacionVacia: studio.proyectos.hayAbierto && c.origenRegistro === "" ? "Compila (F5) para leer los errores y avisos con su archivo y su línea." : ""
+            explicacionVacia: studio.proyectos.hayAbierto && c.origenRegistro === "" ? "" : ""
             cabecera: [
                 // los filtros por nivel, en un pozo: píldoras con el punto de su color y su cuenta, teñidas si se ven;
                 // con la cuenta en cero van en neutro (rojo y naranja con «0» era una alarma sin motivo)
                 // (antes, tres botones marcados en azul pleno con el emblema rojo dentro)
                 GrupoOpciones {
                     titulo: "Qué problemas se ven"
-                    OpcionColor { compacta: true; text: "Errores  " + listaProblemas.c.nErrores; color: listaProblemas.c.nErrores > 0 ? Kirigami.Theme.negativeTextColor : Kirigami.Theme.disabledTextColor; elegida: listaProblemas.c.mostrarErrores; onClicked: listaProblemas.c.mostrarErrores = !listaProblemas.c.mostrarErrores; descripcion: "Mostrar u ocultar los errores" }
-                    OpcionColor { compacta: true; text: "Avisos  " + listaProblemas.c.nAvisos; color: listaProblemas.c.nAvisos > 0 ? Kirigami.Theme.neutralTextColor : Kirigami.Theme.disabledTextColor; elegida: listaProblemas.c.mostrarAvisos; onClicked: listaProblemas.c.mostrarAvisos = !listaProblemas.c.mostrarAvisos; descripcion: "Mostrar u ocultar los avisos" }
-                    OpcionColor { compacta: true; text: "Tipografía  " + listaProblemas.c.nTipografia; color: Kirigami.Theme.disabledTextColor; elegida: listaProblemas.c.mostrarTipografia; onClicked: listaProblemas.c.mostrarTipografia = !listaProblemas.c.mostrarTipografia; descripcion: "Mostrar u ocultar los avisos tipográficos (Overfull, Underfull)" }
+                    OpcionColor { compacta: true; text: "Errores  " + listaProblemas.c.nErrores; color: listaProblemas.c.nErrores > 0 ? Kirigami.Theme.negativeTextColor : Kirigami.Theme.disabledTextColor; elegida: listaProblemas.c.mostrarErrores; onClicked: listaProblemas.c.mostrarErrores = !listaProblemas.c.mostrarErrores; descripcion: "Errores" }
+                    OpcionColor { compacta: true; text: "Avisos  " + listaProblemas.c.nAvisos; color: listaProblemas.c.nAvisos > 0 ? Kirigami.Theme.neutralTextColor : Kirigami.Theme.disabledTextColor; elegida: listaProblemas.c.mostrarAvisos; onClicked: listaProblemas.c.mostrarAvisos = !listaProblemas.c.mostrarAvisos; descripcion: "Avisos" }
+                    OpcionColor { compacta: true; text: "Tipografía  " + listaProblemas.c.nTipografia; color: Kirigami.Theme.disabledTextColor; elegida: listaProblemas.c.mostrarTipografia; onClicked: listaProblemas.c.mostrarTipografia = !listaProblemas.c.mostrarTipografia; descripcion: "Overfull y Underfull" }
                 },
                 QQC2.Label { Layout.fillWidth: true; text: listaProblemas.c.origenRegistro ? "de " + listaProblemas.c.origenRegistro.split("/").pop() : ""; elide: Text.ElideMiddle; font: Kirigami.Theme.smallFont; color: Kirigami.Theme.disabledTextColor },
                 QQC2.Button { text: "Revisar dependencias"; icon.name: "tools-check-spelling"; flat: true; enabled: studio.proyectos.hayAbierto; onClicked: listaProblemas.c.revisarDependencias("") }
@@ -486,7 +484,7 @@ VentanaStudio {
             onElegido: indice => ventana.irA(studio.comprobacion.ruta, studio.comprobacion.lineaDe(indice))
             iconoVacio: studio.comprobacion.ruta ? "checkmark-symbolic" : "dialog-information-symbolic"
             mensajeVacio: !studio.ajustes.comprobarAlEscribir ? "La comprobación está apagada" : studio.comprobacion.ruta ? "Sin avisos en " + studio.comprobacion.ruta.split("/").pop() : "Ningún archivo abierto"
-            explicacionVacia: studio.ajustes.comprobarAlEscribir ? "" : "Se enciende en Configurar LaTeX Studio › Escritura."
+            explicacionVacia: studio.ajustes.comprobarAlEscribir ? "" : "Ajustes › Escritura"
         }
     }
     Component {
@@ -584,7 +582,7 @@ VentanaStudio {
                 padding: Kirigami.Units.largeSpacing
                 wrapMode: Text.WordWrap
                 color: Kirigami.Theme.disabledTextColor
-                text: "Además: Ctrl+clic en el editor va al PDF (SyncTeX); doble clic en el PDF vuelve al código; Ctrl+rueda en el PDF cambia el zoom; Intro en la búsqueda va a la siguiente, Mayús+Intro a la anterior; Ctrl+K abre la paleta de órdenes."
+                text: "Ctrl+clic en el editor: al PDF · doble clic en el PDF: al código · Ctrl+rueda: zoom"
             }
         }
     }
@@ -615,15 +613,14 @@ VentanaStudio {
     DialogoTexstudio { id: dialogoTexstudio }
     DialogoTexstudio {
         id: dialogoOkular
-        title: "Volver del PDF al código desde Okular"
+        title: "Configurar Okular"
         programa: "Okular"
         estadoDe: () => studio.sistema.estadoOkular()
         aplicarDe: () => studio.sistema.configurarOkular()
         deshacerDe: () => studio.sistema.deshacerOkular()
-        explicacion: "Con esto, Mayús+clic sobre el PDF en Okular abre el código en esta ventana, en esa línea (SyncTeX), "
-                   + "y Ctrl+clic en el editor lleva al punto del PDF en Okular. Se cambian solo estas claves (su editor externo) de "
-        hecho: "Listo: Mayús+clic en Okular vuelve al código en LaTeX Studio."
-        yaEsta: "Okular ya vuelve al código en esta ventana con Mayús+clic."
+        explicacion: "Mayús+clic en Okular abre el código en esta ventana. Cambia estas claves de "
+        hecho: "Okular configurado."
+        yaEsta: "Okular ya está configurado."
     }
     dialogoAjustes: DialogoAjustesStudio {}
 }

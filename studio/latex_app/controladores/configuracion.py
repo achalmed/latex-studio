@@ -60,7 +60,7 @@ class ConfiguracionDocumento(QObject):
         if not ruta or not Path(ruta).is_file():
             self._conf = None
             self.cambiado.emit()
-            return "No hay un documento que configurar: elige o abre un proyecto."
+            return "Ningún documento elegido."
         try:
             self._conf = cf.configuracion_de(Path(ruta), rutas=[Path(r) for r in self.rutas()])
         except (cf.ErrorEsquema, OSError) as e:
@@ -105,7 +105,7 @@ class ConfiguracionDocumento(QObject):
         sucios = set(_lista(getattr(self.editor, "modificados", []))) if self.editor is not None else set()
         tocados = [c.archivo for c in self._cambios if str(c.archivo) in sucios]
         if tocados:
-            return f"{tocados[0].name} tiene cambios sin guardar en el editor: guárdalos o descártalos antes."
+            return f"{tocados[0].name} tiene cambios sin guardar."
         try:
             escritos = cf.aplicar(self._cambios)
         except (cf.ErrorEsquema, OSError) as e:

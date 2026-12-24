@@ -78,15 +78,14 @@ Kirigami.Dialog {
             QQC2.Label {
                 Layout.fillWidth: true
                 wrapMode: Text.WordWrap
-                text: "El documento no está listo para entregar (" + dialogo.resumen() + "). Puedes entregarlo de todos modos: "
-                      + "escribe por qué y quedará con la entrega en el registro del proyecto."
+                text: "No está listo (" + dialogo.resumen() + "). Para entregarlo, escribe el motivo; queda en el registro."
             }
             QQC2.TextArea {
                 id: motivo
                 Layout.fillWidth: true
                 Layout.preferredHeight: Kirigami.Units.gridUnit * 5
                 wrapMode: TextEdit.Wrap
-                placeholderText: "Motivo (por ejemplo: el jurado pidió esta versión hoy; la falla de Biber es de una entrada ajena)"
+                placeholderText: "Motivo"
                 Accessible.name: "Motivo para entregar con puntos pendientes"
             }
         }
@@ -151,8 +150,7 @@ Kirigami.Dialog {
                 font: Kirigami.Theme.smallFont
                 color: Kirigami.Theme.disabledTextColor
                 text: dialogo.e.revisando ? "Revisando…"
-                      : dialogo.e.puedeMedir ? "Un clic en un hallazgo lo abre en el editor. «Revisar de nuevo» anota la corrida para medir cada control."
-                      : "Un clic en un hallazgo lo abre en el editor. Revisar no escribe nada."
+                      : ""
             }
             QQC2.Button { text: "Cerrar"; onClicked: dialogo.close() }
             QQC2.Button {
@@ -160,7 +158,7 @@ Kirigami.Dialog {
                 visible: dialogo.e.puedeLectorFrio
                 enabled: !dialogo.e.revisando && !dialogo.preparandoFrio
                 opacity: enabled ? 1 : 0.5
-                QQC2.ToolTip.text: "Un PDF sin nombres para un revisor externo (el marco lo compila aparte; el documento no cambia)"
+                QQC2.ToolTip.text: "PDF sin nombres, para un revisor externo"
                 onClicked: { dialogo.preparandoFrio = true; dialogo.e.lectorFrio() }
                 QQC2.ToolTip.visible: hovered && QQC2.ToolTip.text !== ""
                 QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
@@ -170,8 +168,8 @@ Kirigami.Dialog {
                 visible: dialogo.e.puedeEntregar
                 enabled: !dialogo.e.revisando && (dialogo.r.controles || []).length > 0
                 opacity: enabled ? 1 : 0.5
-                QQC2.ToolTip.text: dialogo.r.listo ? "Copia el PDF adonde elijas y deja constancia de la entrega"
-                                       : "Con «Faltan " + (dialogo.r.faltan || 0) + "» pide el motivo antes de entregar"
+                QQC2.ToolTip.text: dialogo.r.listo ? "Copia el PDF y registra la entrega"
+                                       : "Pide el motivo"
                 onClicked: dialogo.entregar()
                 QQC2.ToolTip.visible: hovered && QQC2.ToolTip.text !== ""
                 QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
@@ -180,8 +178,7 @@ Kirigami.Dialog {
                 text: "Revisar de nuevo"; icon.name: "view-refresh-symbolic";
                 enabled: !dialogo.e.revisando
                 opacity: enabled ? 1 : 0.5
-                QQC2.ToolTip.text: dialogo.e.puedeMedir ? "Vuelve a correr los controles del marco sobre lo guardado y anota la corrida (mide cada control)"
-                                            : "Vuelve a correr los controles del marco sobre lo guardado"
+                QQC2.ToolTip.text: "Sobre lo guardado"
                 onClicked: dialogo.e.revisarMidiendo()
                 QQC2.ToolTip.visible: hovered && QQC2.ToolTip.text !== ""
                 QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
@@ -342,7 +339,7 @@ Kirigami.Dialog {
                                 QQC2.Button {                         // lo que marcó no era un defecto: con su motivo (§1.21)
                                     visible: fila.atrapo && dialogo.e.puedeFalso && !fila.declarando
                                     text: "Falso positivo…"
-                                    QQC2.ToolTip.text: "Declara que lo que marcó este control no era un error; el motivo queda en la medición"
+                                    QQC2.ToolTip.text: "Lo marcado no era un error"
                                     onClicked: { fila.declarando = true; motivoFalso.forceActiveFocus() }
                                     QQC2.ToolTip.visible: hovered && QQC2.ToolTip.text !== ""
                                     QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
@@ -379,7 +376,7 @@ Kirigami.Dialog {
                                 QQC2.TextField {
                                     id: motivoFalso
                                     Layout.fillWidth: true
-                                    placeholderText: "Por qué no era un error (queda en la medición del control)"
+                                    placeholderText: "Motivo"
                                     Accessible.name: "Motivo del falso positivo de «" + fila.c.nombre + "»"
                                     onAccepted: if (text.trim() !== "") { dialogo.e.declararFalso(fila.c.id, text); fila.declarando = false; text = "" }
                                 }
@@ -398,7 +395,7 @@ Kirigami.Dialog {
                                 Layout.fillWidth: true
                                 Layout.leftMargin: Kirigami.Units.gridUnit
                                 text: fila.c.nota || ""
-                                placeholderText: "Nota, o por qué no aplica (sin casilla, queda justificado)"
+                                placeholderText: "Nota o motivo"
                                 Accessible.name: "Nota de «" + fila.c.nombre + "»"
                                 onEditingFinished: if (text.trim() !== (fila.c.nota || "")) dialogo.e.marcar(fila.c.id, casilla.checked, text)
                             }

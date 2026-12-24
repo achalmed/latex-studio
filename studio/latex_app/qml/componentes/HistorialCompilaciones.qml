@@ -24,7 +24,7 @@ ColumnLayout {
         modelo: h.modelo
         claveAjustes: "historial"
         umbralEstrecho: Kirigami.Units.gridUnit * 34
-        mensajeVacio: "Sin compilaciones todavía: cada una queda aquí con su resultado y su duración"
+        mensajeVacio: "Sin compilaciones"
         iconoVacio: "view-history-symbolic"
         columnas: [
             { ancho: 9, secundaria: true },

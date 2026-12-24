@@ -161,7 +161,7 @@ def test_controlador_pendientes_diferencia_y_aplicar(marco):
     c.aplicado.connect(aplicados.append)
     assert c.aplicar() == "" and aplicados == [str(marco)] and c.pendientes == 0
     assert "\\docente{Mg. Prueba}" in marco.read_text(encoding="utf-8")
-    assert c.abrir(str(marco.parent / "no-existe.tex")).startswith("No hay un documento")
+    assert c.abrir(str(marco.parent / "no-existe.tex")).startswith("Ningún documento")
 
 
 def test_verificar_esquema_senala_lo_que_las_clases_no_definen(tmp_path):

@@ -56,10 +56,7 @@ NOMBRE = "LaTeX Studio"
 APP_VERSION = "4.0.0"
 ORG_NAME = "EdisonAchalma"
 APP_NAME = "LatexStudio"              # el applicationName de QSettings de 1.x y 2.x: historial y recientes se conservan
-DESCRIPCION = ("El entorno de escritura científica del espacio de trabajo: detecta los proyectos LaTeX de las carpetas de "
-               "trabajo (un proyecto es su documento principal con sus \\input, sus .bib y su configuración), los compila "
-               "con su compilador y su motor (el que declaran; si no, LuaLaTeX + Biber), y los edita con resaltado, "
-               "estructura, autocompletado de \\ref y \\cite, el PDF integrado con SyncTeX y los problemas explicados.")
+DESCRIPCION = "Escritura científica en LaTeX: proyectos, editor, compilación y PDF con SyncTeX."
 ACENTO = "rosa"                           # el icono del lanzador: la única marca del studio
 VISTAS = (("proyectos", "Proyectos", "view-list-details"), ("escritura", "Escritura", "document-edit"))
 
@@ -301,21 +298,19 @@ def construir(app: Aplicacion, cache: Path | None = None) -> dict:
 
     # --- Archivo
     acciones.registrar("archivo.nuevo", "&Nuevo documento…", "document-new", StandardKey.New, "Archivo", al_disparar=pedir("nuevo_documento"),
-                       descripcion="Lo que el marco sabe crear (en escritura, un informe con la nota de política y el informe NISO, "
-                                   "una tesis, una monografía, un artículo, un ensayo, un libro o las láminas de un proyecto): eliges "
-                                   "el tipo y llenas el formulario; «Revisar» muestra lo que se creará")
+                       descripcion="Con la estructura de su marco")
     acciones.registrar("archivo.abrir", "&Abrir un .tex…", "document-open", StandardKey.Open, "Archivo", al_disparar=pedir("abrir_tex"),
-                       descripcion="Abre el proyecto de ese .tex (un capítulo abre su documento principal); con el diálogo de archivos de KDE")
+                       descripcion="Abre su proyecto")
     acciones.registrar("archivo.carpetas", "Carpetas de &trabajo…", "folder-open", "Ctrl+Shift+O", "Archivo", al_disparar=pedir("carpetas"),
-                       descripcion="Las carpetas donde se buscan proyectos y su profundidad")
+                       descripcion="Dónde se buscan proyectos")
     acciones.registrar("archivo.anadir_carpeta", "Añadir una carpeta de trabajo…", "folder-new", None, "Archivo", al_disparar=pedir("anadir_carpeta"))
     acciones.registrar("proyectos.detectar", "&Buscar proyectos de nuevo", "view-refresh", "Ctrl+Shift+R", "Archivo", al_disparar=proyectos.detectar, operacion="lectura",
-                       descripcion="Vuelve a recorrer las carpetas de trabajo (solo se relee lo que cambió)")
+                       descripcion="Recorre las carpetas de trabajo")
     acciones.registrar("archivo.guardar", "&Guardar", "document-save", StandardKey.Save, "Archivo", habilitada=False, al_disparar=pedir("guardar"),
                        operacion="escritura")
     acciones.registrar("archivo.guardar_como", "Guardar &como…", "document-save-as", "Ctrl+Shift+S", "Archivo", habilitada=False,
                        al_disparar=pedir("guardar_como"), operacion="escritura",
-                       descripcion="El archivo actual con otro nombre (diálogo de KDE, que pregunta antes de sobrescribir); el original no se toca")
+                       descripcion="Con otro nombre")
     acciones.registrar("archivo.guardar_todo", "Guardar &todo", "document-save-all", "Ctrl+L", "Archivo", habilitada=False, al_disparar=pedir("guardar_todo"),
                        operacion="escritura")
     acciones.registrar("archivo.cerrar", "&Cerrar el archivo", "document-close", StandardKey.Close, "Archivo", habilitada=False, al_disparar=pedir("cerrar_archivo"))
@@ -326,60 +321,47 @@ def construir(app: Aplicacion, cache: Path | None = None) -> dict:
 
     acciones.registrar("ver.okular", "Ver el PDF en &Okular", "okular", "Ctrl+Alt+O", "Ver", habilitada=False,
                        al_disparar=okular_ahora,
-                       descripcion="El PDF del proyecto (o de la versión elegida) en Okular, que lo recarga solo al compilar; "
-                                   "Ctrl+clic en el editor lleva ahí y Mayús+clic en Okular vuelve aquí")
-    acciones.registrar("okular.configurar", "Volver del PDF al código desde Okular…", "okular", None, "Herramientas",
+                       descripcion="En una ventana aparte")
+    acciones.registrar("okular.configurar", "Configurar &Okular…", "okular", None, "Herramientas",
                        al_disparar=pedir("configurar_okular"),
-                       descripcion="Que Mayús+clic en Okular abra el código en esta ventana (su editor externo); muestra el "
-                                   "cambio y guarda respaldo")
+                       descripcion="Mayús+clic en Okular abre el código aquí")
     acciones.registrar("archivo.texstudio", "Abrir en &TeXstudio", "texstudio", "Ctrl+Shift+E", "Archivo", habilitada=False,
                        al_disparar=pedir("texstudio"),
-                       descripcion="El archivo actual en TeXstudio, en la línea del cursor (o el principal del proyecto como "
-                                   "documento maestro); lo que se guarde allí se recarga aquí y el PDF que compile se ve aquí")
-    acciones.registrar("texstudio.configurar", "Compilar desde TeXstudio con LaTeX Studio…", "configure", None, "Herramientas",
+                       descripcion="En la línea del cursor")
+    acciones.registrar("texstudio.configurar", "Configurar Te&Xstudio…", "configure", None, "Herramientas",
                        al_disparar=pedir("configurar_texstudio"),
-                       descripcion="Que «Compilar» de TeXstudio use la misma receta que esta ventana (studio/compilar.py: el "
-                                   "compilador del marco, latexmk o LuaLaTeX + Biber); muestra el cambio y guarda respaldo")
+                       descripcion="«Compilar» de TeXstudio usa esta receta")
     acciones.registrar("documento.configurar", "Configurar el &documento…", "document-properties", "Ctrl+Alt+D", "Archivo",
                        habilitada=False, al_disparar=lambda *_: interfaz.pedir.emit("configurar_documento", {"ruta": proyectos.principal}),
-                       descripcion="Metadatos, elementos visibles y opciones del documento, según el latex-studio.yml de su marco; "
-                                   "muestra la diferencia y escribe solo al confirmar")
+                       descripcion="Título, autor, tema y opciones")
     # Ctrl+Alt+A y no Ctrl+Alt+I: Ctrl+Alt+I es la paleta de órdenes de gui-comun (la de Kate y Dolphin), y un atajo en
     # dos acciones es ambiguo y Qt no ejecuta ninguna (decisiones §1.26; tests/test_studio.py vigila los choques)
     acciones.registrar("escritura.ayuda_ia", "&Ayuda de la IA para esta parte…", "tools-wizard", "Ctrl+Alt+A", "Herramientas",
                        habilitada=False, al_disparar=pedir("ayuda_ia"),
-                       descripcion="Copia el prompt que el marco arma para la parte abierta (con su entrada rellena) y lee la "
-                                   "respuesta del chat que pegues: la muestra como cambio sugerido y la pone en el editor si la aceptas")
+                       descripcion="Prompt del marco y respuesta como cambio sugerido")
     acciones.registrar("escritura.entrega", "Antes de &entregar…", "checkmark", "Ctrl+Alt+E", "Herramientas",
                        habilitada=False, al_disparar=pedir("antes_de_entregar"),
-                       descripcion="Los controles que el marco revisa antes de entregar: cifras vivas, la lista de control del "
-                                   "tipo, referencias y citas cotejadas, y el uso de la IA declarado; un clic en un hallazgo "
-                                   "lleva a su línea")
+                       descripcion="Los controles del marco")
     acciones.registrar("escritura.autoevaluar", "A&utoevaluación con la rúbrica…", "rating", None, "Herramientas",
                        habilitada=False, al_disparar=pedir("autoevaluar"),
-                       descripcion="La rúbrica que le toca al documento, criterio por criterio: eliges el nivel, justificas y se "
-                                   "guarda al pulsar «Guardar» (también desde «Antes de entregar»)")
+                       descripcion="Criterio por criterio")
     acciones.registrar("escritura.matriz", "&Matriz de consistencia…", "view-list-details", "Ctrl+Alt+M", "Herramientas",
                        habilitada=False, al_disparar=pedir("matriz"),
-                       descripcion="La matriz del proyecto: cada hipótesis con su indicador y su sección, lo que la refutaría "
-                                   "y el supuesto que cuestiona; lo huérfano se marca y un clic lleva a la fila o a la sección")
+                       descripcion="Hipótesis, indicadores y secciones")
     acciones.registrar("escritura.pregunta", "Asistente de &pregunta…", "help-hint", None, "Herramientas",
                        habilitada=False, al_disparar=pedir("pregunta"),
-                       descripcion="De un tema a una pregunta en cuatro pasos: tema, rompecabezas, pregunta delimitada y la "
-                                   "evidencia que la contestaría; se guarda en la matriz")
+                       descripcion="Cuatro pasos; se guarda en la matriz")
     acciones.registrar("escritura.revisar", "&Revisar el estilo", "tools-check-spelling", "Ctrl+Alt+R", "Herramientas",
                        habilitada=False, al_disparar=pedir("revisar_estilo"),
-                       descripcion="Estilo de la redacción y LaTeX del archivo abierto, con la regla y su fuente; sugiere y no "
-                                   "cambia nada (también al guardar)")
+                       descripcion="Redacción y LaTeX del archivo abierto")
     acciones.registrar("escritura.plantillas", "Insertar una p&lantilla…", "insert-table", "Ctrl+Alt+T", "Herramientas",
                        habilitada=False, al_disparar=pedir("plantillas"),
-                       descripcion="Una tabla de regresión del paquete, una figura con su nota, su fuente y su texto "
-                                   "alternativo, un cuadro con booktabs…: un formulario corto y el texto en el cursor")
+                       descripcion="Tablas, figuras y cuadros del marco")
     acciones.registrar("proyecto.cerrar", "Cerrar el &proyecto", "project-development-close", None, "Archivo", habilitada=False, al_disparar=pedir("cerrar_proyecto"))
     acciones.registrar("escritorio.pdf", "Abrir el PDF con su &aplicación", "application-pdf", "Ctrl+Shift+P", "Archivo", habilitada=False,
-                       al_disparar=lambda *_: escritorio.abrirConAplicacion(pdf_abierto()), descripcion="El PDF en Okular (o la aplicación de KDE para PDF)")
+                       al_disparar=lambda *_: escritorio.abrirConAplicacion(pdf_abierto()), descripcion="Con la aplicación de KDE")
     acciones.registrar("escritorio.dolphin", "&Mostrar en Dolphin", "system-file-manager", None, "Archivo", habilitada=False,
-                       al_disparar=lambda *_: escritorio.mostrarEnDolphin(objetivo()), descripcion="Dolphin en la carpeta, con el archivo señalado")
+                       al_disparar=lambda *_: escritorio.mostrarEnDolphin(objetivo()), descripcion="Con el archivo señalado")
     acciones.registrar("escritorio.carpeta", "Abrir la &carpeta", "folder", None, "Archivo", habilitada=False,
                        al_disparar=lambda *_: escritorio.abrirCarpeta(objetivo()))
     acciones.registrar("escritorio.terminal", "Abrir t&erminal aquí", "utilities-terminal", "Shift+F4", "Archivo", habilitada=False,
@@ -387,16 +369,15 @@ def construir(app: Aplicacion, cache: Path | None = None) -> dict:
     acciones.registrar("escritorio.copiar", "Copiar la &ruta", "edit-copy", "Ctrl+Shift+C", "Archivo", habilitada=False,
                        al_disparar=lambda *_: sistema.copiarRuta(objetivo()))
     acciones.registrar("escritorio.editor", "Abrir en el editor e&xterno", "document-edit", None, "Archivo", habilitada=False,
-                       al_disparar=pedir("editor_externo"), descripcion="El archivo actual en Kate (Ajustes), en la línea del cursor")
-    acciones.registrar("archivo.salir", "&Salir", "application-exit", StandardKey.Quit, "Archivo", al_disparar=pedir("salir"),
-                       descripcion="Cierra la ventana (pregunta si hay cambios sin guardar)")
+                       al_disparar=pedir("editor_externo"), descripcion="En la línea del cursor")
+    acciones.registrar("archivo.salir", "&Salir", "application-exit", StandardKey.Quit, "Archivo", al_disparar=pedir("salir"))
     # --- Editar
     acciones.registrar("editar.buscar", "&Buscar…", "edit-find", StandardKey.Find, "Editar", habilitada=False, al_disparar=pedir("buscar"))
     acciones.registrar("editar.reemplazar", "&Reemplazar…", "edit-find-replace", "Ctrl+R", "Editar", habilitada=False, al_disparar=pedir("reemplazar"),
-                       descripcion="Buscar y reemplazar, con expresiones regulares si se marcan")
+                       descripcion="Con expresiones regulares")
     acciones.registrar("editar.ir_linea", "&Ir a la línea…", "go-jump", "Ctrl+G", "Editar", habilitada=False, al_disparar=pedir("ir_linea"))
     acciones.registrar("editar.completar", "&Completar", "code-context", "Ctrl+Space", "Editar", habilitada=False, al_disparar=pedir("completar"),
-                       descripcion="Órdenes, entornos, \\ref de las \\label y \\cite de los .bib del proyecto")
+                       descripcion="Órdenes, entornos, etiquetas y citas")
     acciones.registrar("editar.comentar", "C&omentar o descomentar", "format-text-code", "Ctrl+T", "Editar", habilitada=False, al_disparar=pedir("comentar"))
     editar = registrar_edicion(acciones, interfaz.pedir.emit)     # líneas, selección, marcadores, fragmentos… (gui-comun 4.5)
     # --- LaTeX, Matemáticas, Tablas y Bibliografía (§1.30): las filas de `ordenes.py`, todas por la petición «operar»
@@ -408,18 +389,18 @@ def construir(app: Aplicacion, cache: Path | None = None) -> dict:
     menu_entorno.insert(1, registrar("latex.entorno_renombrar", "Ca&mbiar el entorno…", "edit-rename", "Ctrl+E", "LaTeX", "renombrar_entorno",
                                      "El nombre en \\begin y en \\end a la vez"))
     menu_entorno.append(registrar("latex.pegar_escapado", "&Pegar texto como LaTeX", "edit-paste", "Ctrl+Shift+V", "LaTeX", "pegar_escapado",
-                                  "Escapa %, &, _, #… de lo que copiaste de otra parte"))
+                                  "Escapa %, &, _, #…"))
     menu_latex += ["|", ("E&ntorno y orden del cursor", menu_entorno), "|",
                    registrar("latex.definicion", "Ir a la &definición", "go-jump-definition", "F3", "LaTeX", "definicion",
-                             "De \\ref a su \\label, de \\cite a su entrada, de \\input al archivo, de \\usepackage a su documentación"),
-                   registrar("latex.usos", "Buscar los &usos", "edit-find", "Shift+F3", "LaTeX", "usos", "De la etiqueta, la cita o la orden del cursor, en todo el proyecto"),
+                             "De la referencia, la cita o el archivo del cursor"),
+                   registrar("latex.usos", "Buscar los &usos", "edit-find", "Shift+F3", "LaTeX", "usos", "En todo el proyecto"),
                    registrar("latex.renombrar_etiqueta", "Cambiar el nombre de la eti&queta…", "tag-edit", "Ctrl+Alt+N", "LaTeX", "renombrar_etiqueta",
-                             "En su \\label y en todas sus referencias, en los archivos del proyecto; queda sin guardar"),
+                             "En su \\label y sus referencias"),
                    "|", registrar("latex.previa", "&Vista previa de lo elegido", "view-preview", "Ctrl+Alt+V", "LaTeX", "previa",
-                                  "Compila solo la fórmula, la tabla o el párrafo elegido (o el entorno del cursor) con tu preámbulo"),
+                                  "Compila solo lo elegido"),
                    registrar("latex.documentacion", "Docu&mentación de un paquete…", "help-contents", "Shift+F1", "LaTeX", "documentacion", "La instalada (texdoc)")]
     menu_mate = ["mate.simbolos", "mate.matriz", "|"]
-    registrar("mate.simbolos", "&Símbolos", "character-set", "Ctrl+Alt+S", "Matemáticas", "simbolos", "El panel de símbolos, con búsqueda por nombre")
+    registrar("mate.simbolos", "&Símbolos", "character-set", "Ctrl+Alt+S", "Matemáticas", "simbolos", "El panel de símbolos")
     registrar("mate.matriz", "&Matriz…", "view-grid", "Ctrl+Alt+X", "Matemáticas", "matriz_formula", "Celda por celda, con sus delimitadores")
     menu_mate += ordenes(acciones, interfaz.pedir.emit, tablas.MATEMATICAS, "Matemáticas")
     menu_tablas = ordenes(acciones, interfaz.pedir.emit, tablas.TABLAS, "Tablas")
@@ -437,25 +418,24 @@ def construir(app: Aplicacion, cache: Path | None = None) -> dict:
     acciones.registrar("ver.alejar", "Ale&jar el PDF", "zoom-out", None, "Ver", al_disparar=visor.alejar)
     acciones.registrar("ver.ajustar", "Ajustar el PDF al &ancho", "zoom-fit-width", None, "Ver", marcable=True, marcada=True,
                        al_disparar=lambda marcada: setattr(visor, "ajustarAncho", bool(marcada)))
-    acciones.registrar("ver.buscar_pdf", "&Buscar en el PDF…", "edit-find", "Ctrl+Alt+F", "Ver", habilitada=False, al_disparar=pedir("buscar_pdf"),
-                       descripcion="Busca un texto en el PDF y salta de un resultado a otro (con QtPdf)")
+    acciones.registrar("ver.buscar_pdf", "&Buscar en el PDF…", "edit-find", "Ctrl+Alt+F", "Ver", habilitada=False, al_disparar=pedir("buscar_pdf"))
     # --- Compilar
     acciones.registrar("compilar.compilar", "&Compilar", "run-build", "F5", "Compilar", habilitada=False, al_disparar=compilacion.compilar, operacion="escritura",
-                       descripcion="El proyecto abierto con su compilador y su motor (también Ctrl+B)")
+                       descripcion="Con su compilador y su motor")
     # Ctrl+B, el segundo atajo de compilar: una acción del menú (la barra de menú es la única que registra atajos; antes
     # era un `Shortcut` suelto en Main.qml, que ni la paleta ni «Atajos de teclado» conocían)
     acciones.registrar("compilar.compilar_b", "Compilar (atajo &alterno)", "run-build", "Ctrl+B", "Compilar", habilitada=False, al_disparar=compilacion.compilar,
-                       operacion="escritura", descripcion="Lo mismo que Compilar (F5), para quien trae Ctrl+B en los dedos")
+                       operacion="escritura", descripcion="Igual que F5")
     acciones.registrar("compilar.reconstruir", "&Reconstruir todo", "run-build-clean", "F6", "Compilar", habilitada=False, al_disparar=compilacion.reconstruir, operacion="escritura",
-                       descripcion="Limpia los auxiliares y compila de nuevo (bibliografía incluida)")
+                       descripcion="Limpia y compila de nuevo")
     acciones.registrar("compilar.borrador", "Comprobar sin PDF (&borrador)", "document-preview", None, "Compilar", habilitada=False,
-                       al_disparar=compilacion.borrador, operacion="escritura", descripcion="main.sh --draft: comprueba que compila sin escribir el PDF")
+                       al_disparar=compilacion.borrador, operacion="escritura", descripcion="Comprueba que compila, sin PDF")
     acciones.registrar("compilar.simular", "&Simular", "system-run", "Shift+F5", "Compilar", habilitada=False, al_disparar=compilacion.simular, operacion="simulacion",
                        descripcion="Las órdenes que correría, sin escribir nada")
     acciones.registrar("compilar.cancelar", "&Detener", "process-stop", None, "Compilar", habilitada=False, al_disparar=compilacion.cancelar,
-                       descripcion="Detiene la compilación en curso y vacía la cola (también Esc en la barra de estado)")
+                       descripcion="Detiene la compilación y vacía la cola")
     acciones.registrar("compilar.seleccion", "Compilar los &marcados", "run-build-configure", "Ctrl+Shift+F5", "Compilar", habilitada=False,
-                       al_disparar=pedir("compilar_marcados"), descripcion="Los proyectos marcados en la página de proyectos, en cola")
+                       al_disparar=pedir("compilar_marcados"), descripcion="En cola")
     def consecuencias_limpiar() -> str:
         lista = compilacion.auxiliaresParaLimpiar("")
         if not lista:
@@ -463,26 +443,25 @@ def construir(app: Aplicacion, cache: Path | None = None) -> dict:
         carpeta = proyectos.proyecto_abierto().carpeta if proyectos.hayAbierto else ""
         return (f"Se borrarán {len(lista)} archivo" + ("" if len(lista) == 1 else "s") + f" de {carpeta}:\n\n" + "\n".join(lista[:30])
                 + (f"\n… y {len(lista) - 30} más" if len(lista) > 30 else "")
-                + "\n\nLas fuentes (.tex, .bib) y el PDF no se tocan. SyncTeX deja de funcionar hasta la próxima compilación.")
+                + "\n\nNo toca las fuentes ni el PDF.")
     acciones.registrar("compilar.limpiar", "&Limpiar auxiliares…", "edit-clear", "Ctrl+Shift+L", "Compilar", habilitada=False,
                        al_disparar=lambda *_: compilacion.limpiar(""), operacion="eliminacion", consecuencias=consecuencias_limpiar,
-                       descripcion="Muestra lo que se borraría y, si confirmas, lo borra; las fuentes y el PDF no se tocan")
+                       descripcion="Lista y confirma; no toca fuentes ni PDF")
     acciones.registrar("compilar.dependencias", "Revisar &dependencias", "tools-check-spelling", "Ctrl+Shift+D", "Compilar", habilitada=False,
-                       al_disparar=lambda *_: compilacion.revisarDependencias(""), operacion="lectura", descripcion="Clase, paquetes, archivos y programas que faltan (solo lee)")
+                       al_disparar=lambda *_: compilacion.revisarDependencias(""), operacion="lectura", descripcion="Lo que falta; solo lee")
     acciones.registrar("compilar.siguiente", "Siguiente &problema", "go-next", "F8", "Compilar", habilitada=False, al_disparar=compilacion.siguiente)
     acciones.registrar("compilar.anterior", "Problema a&nterior", "go-previous", "Shift+F8", "Compilar", habilitada=False, al_disparar=compilacion.anterior)
     acciones.registrar("comprobar.siguiente", "Siguiente &aviso de la comprobación", "go-next", "Ctrl+F8", "Compilar", habilitada=False,
-                       al_disparar=pedir("comprobacion_vecina", paso=1), descripcion="Lo que la comprobación de sintaxis encontró sin compilar")
+                       al_disparar=pedir("comprobacion_vecina", paso=1))
     acciones.registrar("comprobar.anterior", "Aviso anterior de la comprobación", "go-previous", "Ctrl+Shift+F8", "Compilar", habilitada=False,
                        al_disparar=pedir("comprobacion_vecina", paso=-1))
     acciones.registrar("compilar.al_guardar", "Compilar al &guardar", "view-refresh", None, "Compilar", marcable=True, marcada=ajustes.compilarAlGuardar,
                        al_disparar=lambda marcada: setattr(ajustes, "compilarAlGuardar", bool(marcada)))
     acciones.registrar("synctex.pdf", "Ir al &PDF (SyncTeX)", "go-next-view", "Ctrl+Alt+J", "Compilar", habilitada=False, al_disparar=pedir("synctex"),
-                       descripcion="La línea del cursor en el PDF (también Ctrl+clic en el editor); doble clic en el PDF vuelve al código")
+                       descripcion="La línea del cursor en el PDF")
     acciones.registrar("historial.vaciar", "&Vaciar el historial de compilaciones", "edit-clear-history", None, "Compilar",
                        al_disparar=lambda *_: historial.vaciar(), operacion="eliminacion",
-                       consecuencias=lambda: f"Se quitarán las {historial.total} compilaciones del historial. Los proyectos y sus PDF no se tocan.",
-                       descripcion="Solo la lista; los proyectos no se tocan")
+                       consecuencias=lambda: f"Se quitan las {historial.total} compilaciones de la lista.")
     # --- Ayuda
     acciones.registrar("ayuda.atajos", "&Atajos de teclado", "input-keyboard", None, "Ayuda", al_disparar=pedir("atajos"))
     acciones.registrar("ayuda.manual", "&Manual del compilador", "help-contents", StandardKey.HelpContents, "Ayuda",
@@ -622,7 +601,7 @@ def construir(app: Aplicacion, cache: Path | None = None) -> dict:
 
     def pdf_de_fuera(_pdf: str):
         if not compilacion.enCurso:
-            consola.registrar("info", "El PDF cambió fuera de la ventana (TeXstudio u otro): recargado.")
+            consola.registrar("info", "El PDF cambió fuera: recargado.")
             abierto_cambiado()
             if proyectos.hayAbierto:
                 compilacion.leerProblemas(proyectos.principal)      # los problemas de esa compilación, aquí

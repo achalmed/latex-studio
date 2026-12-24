@@ -119,7 +119,7 @@ class EscrituraLatex(QObject):
             self.aviso.emit(f"\\{valor} no se define en este proyecto: es de LaTeX o de un paquete.", "informacion")
             return {}
         else:
-            self.aviso.emit("Pon el cursor en una referencia, una cita, un archivo, un paquete o una orden.", "informacion")
+            self.aviso.emit("Nada que seguir bajo el cursor.", "informacion")
             return {}
         if e is None:
             self.aviso.emit(f"No se encuentra «{valor}» en el proyecto.", "aviso")
@@ -180,7 +180,7 @@ class EscrituraLatex(QObject):
 
         def listo(ruta):
             if not ruta:
-                self.aviso.emit(f"No hay documentación instalada de «{paquete}» (en Debian y Ubuntu viene en los paquetes texlive-*-doc).", "aviso")
+                self.aviso.emit(f"No hay documentación instalada de «{paquete}».", "aviso")
                 return
             subprocess.Popen(["xdg-open", ruta], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
             self.consola.registrar("info", f"Documentación de {paquete}: {ruta}")

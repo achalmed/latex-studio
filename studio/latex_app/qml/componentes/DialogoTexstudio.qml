@@ -15,13 +15,11 @@ Kirigami.Dialog {
     property var estadoDe: () => studio.sistema.estadoTexstudio()
     property var aplicarDe: () => studio.sistema.configurarTexstudio()
     property var deshacerDe: () => studio.sistema.deshacerTexstudio()
-    property string explicacion: "Así cualquier documento abierto aquí compila igual desde TeXstudio: con el compilador de "
-        + "su marco (docencia, escritura, marco_documental…), latexmk o LuaLaTeX + Biber, y su PDF y sus problemas aparecen "
-        + "en esta ventana. Se cambian solo estas claves de "
-    property string hecho: "Listo: «Compilar» de TeXstudio usa ahora la receta de LaTeX Studio."
-    property string yaEsta: "TeXstudio ya compila con LaTeX Studio: F5 y F6 corren la misma receta que esta ventana."
+    property string explicacion: "«Compilar» de TeXstudio usará la receta de esta ventana. Cambia estas claves de "
+    property string hecho: "TeXstudio configurado."
+    property string yaEsta: "TeXstudio ya está configurado."
     property var estado: ({ instalado: false, abierto: false, existe: false, configurado: false, ini: "", enlace: "", orden: "", cambios: [] })
-    title: "Compilar desde TeXstudio con LaTeX Studio"
+    title: "Configurar TeXstudio"
     preferredWidth: Kirigami.Units.gridUnit * 44
     standardButtons: Kirigami.Dialog.Close
     padding: Kirigami.Units.largeSpacing
@@ -39,14 +37,13 @@ Kirigami.Dialog {
     customFooterActions: [
         Kirigami.Action {
             text: "Actualizar"; icon.name: "view-refresh"
-            tooltip: "Volver a mirar si " + dialogo.programa + " está abierto y su configuración"
-            onTriggered: dialogo.estado = dialogo.estadoDe()
+                        onTriggered: dialogo.estado = dialogo.estadoDe()
         },
         Kirigami.Action {
             text: "Deshacer"; icon.name: "edit-undo"
             enabled: dialogo.estado.instalado && !dialogo.estado.abierto
-            tooltip: "Restaurar la configuración de " + dialogo.programa + " anterior al último cambio"
-            onTriggered: dialogo.hecha(dialogo.deshacerDe(), dialogo.programa + " vuelve a su configuración anterior.")
+            tooltip: "Restaura el respaldo"
+            onTriggered: dialogo.hecha(dialogo.deshacerDe(), dialogo.programa + ": configuración restaurada.")
         },
         Kirigami.Action {
             text: "Aplicar"; icon.name: "dialog-ok-apply"
@@ -68,19 +65,19 @@ Kirigami.Dialog {
             Layout.fillWidth: true
             visible: dialogo.estado.instalado && dialogo.estado.abierto
             type: Kirigami.MessageType.Warning
-            text: dialogo.programa + " está abierto. Ciérralo y pulsa «Actualizar»: al salir reescribe su configuración y se perdería el cambio."
+            text: dialogo.programa + " está abierto: ciérralo y pulsa «Actualizar»."
         }
         Kirigami.InlineMessage {
             Layout.fillWidth: true
             visible: dialogo.estado.instalado && !dialogo.estado.existe
             type: Kirigami.MessageType.Warning
-            text: dialogo.programa + " aún no tiene configuración: ábrelo y ciérralo una vez, y pulsa «Actualizar»."
+            text: dialogo.programa + " no tiene configuración: ábrelo y ciérralo una vez."
         }
         Kirigami.InlineMessage {
             Layout.fillWidth: true
             visible: dialogo.estado.enlace !== ""
             type: Kirigami.MessageType.Information
-            text: "La configuración de " + dialogo.programa + " es un enlace a " + dialogo.estado.enlace + ": el cambio queda en ese archivo (el enlace se conserva)."
+            text: "La configuración de " + dialogo.programa + " es un enlace a " + dialogo.estado.enlace + "."
         }
         Kirigami.InlineMessage {
             Layout.fillWidth: true
@@ -91,7 +88,7 @@ Kirigami.Dialog {
         QQC2.Label {
             Layout.fillWidth: true
             wrapMode: Text.WordWrap
-            text: dialogo.explicacion + dialogo.estado.ini + " (se guarda un respaldo al lado):"
+            text: dialogo.explicacion + dialogo.estado.ini + ", con respaldo:"
         }
         Repeater {
             model: dialogo.estado.cambios

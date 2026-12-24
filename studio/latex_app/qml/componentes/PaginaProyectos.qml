@@ -37,9 +37,9 @@ QQC2.SplitView {
     function enfocarFiltro() { filtro.forceActiveFocus(); filtro.selectAll() }
     function compilarMarcados() {
         const rutas = marcados.length > 0 ? marcados : (actual !== "" ? [actual] : [])
-        if (rutas.length === 0) { ventana.mensajes.mostrar("Marca uno o más documentos con Ctrl+clic o con Espacio.", "aviso"); return }
+        if (rutas.length === 0) { ventana.mensajes.mostrar("Ningún documento marcado.", "aviso"); return }
         const n = studio.compilacion.encolar(rutas)
-        ventana.mensajes.mostrar(n + " proyecto" + (n === 1 ? "" : "s") + " en la cola de compilación (F4 › Actividad › Cola).", "informacion")
+        ventana.mensajes.mostrar(n + " proyecto" + (n === 1 ? "" : "s") + " en la cola.", "informacion")
     }
 
     orientation: Qt.Horizontal
@@ -148,9 +148,8 @@ QQC2.SplitView {
                 width: parent.width - Kirigami.Units.gridUnit * 4
                 visible: rejilla.count === 0
                 icon.name: raiz.p.enDeteccion ? "view-refresh-symbolic" : "text-x-generic-symbolic"
-                text: raiz.p.enDeteccion ? "Buscando tus documentos…" : raiz.p.total === 0 ? "Empieza con un documento" : "Ningún documento coincide"
-                explanation: raiz.p.total === 0 && !raiz.p.enDeteccion ? "Crea uno (Ctrl+N), añade una carpeta de trabajo (Ctrl+Mayús+O) o abre un .tex (Ctrl+O)." : ""
-                helpfulAction: raiz.p.total === 0 && !raiz.p.enDeteccion ? accionNuevo : null
+                text: raiz.p.enDeteccion ? "Buscando…" : raiz.p.total === 0 ? "Sin documentos" : "Ningún documento coincide"
+                                helpfulAction: raiz.p.total === 0 && !raiz.p.enDeteccion ? accionNuevo : null
                 Kirigami.Action { id: accionNuevo; text: "Nuevo documento"; icon.name: "document-new"; onTriggered: studio.interfaz.pedir("nuevo_documento", {}) }
             }
         }
@@ -163,9 +162,9 @@ QQC2.SplitView {
             modelo: raiz.p.modelo
             claveAjustes: "proyectos"
             umbralEstrecho: Kirigami.Units.gridUnit * 34
-            mensajeVacio: raiz.p.enDeteccion ? "Buscando proyectos en las carpetas de trabajo…"
-                          : raiz.p.total === 0 ? "No hay proyectos LaTeX en las carpetas de trabajo: añade una (Ctrl+Mayús+O) o abre un .tex (Ctrl+O)"
-                          : "Ningún proyecto coincide"
+            mensajeVacio: raiz.p.enDeteccion ? "Buscando…"
+                          : raiz.p.total === 0 ? "Sin documentos"
+                          : "Ningún documento coincide"
             iconoVacio: raiz.p.enDeteccion ? "view-refresh-symbolic" : "text-x-generic-symbolic"
             columnas: [
                 { ancho: 0, minimo: 14, conIcono: true, lineas: 3, cortarTras: "/" },   // la ruta entera, en hasta tres líneas
@@ -185,7 +184,7 @@ QQC2.SplitView {
                 QQC2.MenuItem { text: "Abrir"; icon.name: "document-open"; onTriggered: raiz.abrir(raiz.actual) }
                 QQC2.MenuItem { text: raiz.marcados.length > 1 ? "Compilar los " + raiz.marcados.length + " marcados" : "Compilar"; icon.name: "run-build"; onTriggered: raiz.compilarMarcados() }
                 QQC2.MenuSeparator {}
-                QQC2.MenuItem { text: "Abrir el PDF con su aplicación"; icon.name: "application-pdf"; enabled: raiz.datos.pdf !== undefined && raiz.datos.pdf !== ""; onTriggered: studio.escritorio.abrirConAplicacion(raiz.datos.pdf) }
+                QQC2.MenuItem { text: "Abrir el PDF"; icon.name: "application-pdf"; enabled: raiz.datos.pdf !== undefined && raiz.datos.pdf !== ""; onTriggered: studio.escritorio.abrirConAplicacion(raiz.datos.pdf) }
                 QQC2.MenuItem { text: "Mostrar en Dolphin"; icon.name: "system-file-manager"; onTriggered: studio.escritorio.mostrarEnDolphin(raiz.actual) }
                 QQC2.MenuItem { text: "Copiar la ruta"; icon.name: "edit-copy"; onTriggered: studio.sistema.copiarRuta(raiz.actual) }
             }
@@ -214,8 +213,7 @@ QQC2.SplitView {
                 Layout.topMargin: Kirigami.Units.gridUnit * 4
                 visible: raiz.actual === ""
                 icon.name: "text-x-generic-symbolic"
-                text: "Elige un proyecto"
-                explanation: "Intro o doble clic lo abre en el editor con su PDF. Un proyecto es un documento principal con sus \\input, sus .bib y su configuración."
+                text: "Ningún documento elegido"
             }
             Rectangle {
                 visible: raiz.actual !== "" && miniaturaFicha.status === Image.Ready
@@ -254,8 +252,8 @@ QQC2.SplitView {
                 visible: raiz.actual !== ""
                 Layout.fillWidth: true
                 spacing: Kirigami.Units.smallSpacing
-                BotonPrincipal { text: "Abrir"; icon.name: "document-edit-symbolic"; onClicked: raiz.abrir(raiz.actual); QQC2.ToolTip.text: "Escribir con el PDF al lado (Intro o doble clic)"; QQC2.ToolTip.visible: hovered && QQC2.ToolTip.text !== ""; QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay }
-                QQC2.Button { text: "Compilar"; icon.name: "run-build"; onClicked: studio.compilacion.lanzar(raiz.actual, "compilar"); QQC2.ToolTip.text: "Con su compilador y su motor"; QQC2.ToolTip.visible: hovered && QQC2.ToolTip.text !== ""; QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay }
+                BotonPrincipal { text: "Abrir"; icon.name: "document-edit-symbolic"; onClicked: raiz.abrir(raiz.actual); QQC2.ToolTip.text: "Intro"; QQC2.ToolTip.visible: hovered && QQC2.ToolTip.text !== ""; QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay }
+                QQC2.Button { text: "Compilar"; icon.name: "run-build"; onClicked: studio.compilacion.lanzar(raiz.actual, "compilar"); QQC2.ToolTip.text: "F5"; QQC2.ToolTip.visible: hovered && QQC2.ToolTip.text !== ""; QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay }
                 QQC2.Button { text: "Configurar"; icon.name: "document-properties"; onClicked: studio.interfaz.pedir("configurar_documento", { ruta: raiz.actual }); QQC2.ToolTip.text: "Título, autor, tema y opciones de su clase"; QQC2.ToolTip.visible: hovered && QQC2.ToolTip.text !== ""; QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay }
                 // lo ocasional, a un gesto: antes eran seis botones del mismo peso en dos filas
                 QQC2.Button {
@@ -293,7 +291,7 @@ QQC2.SplitView {
                 QQC2.Label { Kirigami.FormData.label: "Clase:"; text: raiz.datos.clase || "—" }
                 QQC2.Label { Kirigami.FormData.label: "Motor:"; text: (raiz.datos.texto_motor || "") + " (" + (raiz.datos.motor_origen || "") + ")"; Layout.fillWidth: true; wrapMode: Text.WordWrap }
                 QQC2.Label { Kirigami.FormData.label: "Compilador:"; text: raiz.datos.compilador_texto || ""; Layout.fillWidth: true; wrapMode: Text.WordWrap }
-                QQC2.Label { Kirigami.FormData.label: "Categoría:"; text: (raiz.datos.categoria || "") + (raiz.datos.categoria_motivo ? " — por " + raiz.datos.categoria_motivo : " — sin información"); Layout.fillWidth: true; wrapMode: Text.WordWrap }
+                QQC2.Label { Kirigami.FormData.label: "Categoría:"; text: (raiz.datos.categoria || "") + (raiz.datos.categoria_motivo ? " · por " + raiz.datos.categoria_motivo : ""); Layout.fillWidth: true; wrapMode: Text.WordWrap }
                 QQC2.Label { Kirigami.FormData.label: "Auxiliares:"; text: (raiz.datos.aux || "—") + (raiz.datos.carpeta_aux ? " en " + raiz.datos.carpeta_aux + "/" : "") + (raiz.datos.synctex ? " · con SyncTeX" : "") }
                 QQC2.Label { Kirigami.FormData.label: "Configuración:"; text: raiz.datos.configuracion && raiz.datos.configuracion.length ? raiz.datos.configuracion.map(c => c.split("/").pop()).join(", ") : "—"; Layout.fillWidth: true; wrapMode: Text.WordWrap }
             }
