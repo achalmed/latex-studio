@@ -30,6 +30,19 @@ VentanaStudio {
     contexto: p.hayAbierto ? p.abierto.texto_motor + " · " + p.abierto.estado : ""
     claveAjustes: "ventana-3"
     mostrarDetalles: false
+    // nada se mueve mientras se escribe: compilar (F5, o al guardar) ya no abre el panel inferior por su cuenta; el
+    // resultado se dice en la cabecera y, si hay problemas, en la franja bajo el editor
+    abrirInferiorAlEmpezarTarea: false
+
+    // El panel inferior es de Escritura: en Proyectos no se muestra (ocupaba un tercio de la ventana para decir «Ningún
+    // proyecto abierto»), salvo que se pida allí con F4. Cada vista recuerda si lo tenía abierto; se guarda el de Escritura.
+    property bool panelEnEscritura: false
+    property bool panelEnProyectos: false
+    onEscribiendoChanged: {
+        if (escribiendo) { panelEnProyectos = mostrarInferior; mostrarInferior = panelEnEscritura }
+        else { panelEnEscritura = mostrarInferior; mostrarInferior = panelEnProyectos }
+    }
+    Component.onCompleted: if (!escribiendo) { panelEnEscritura = mostrarInferior; mostrarInferior = false }
 
     function accion(nombre) { return registro.accion(nombre) }
     function editor() { return espacio.editorActual }
@@ -98,7 +111,8 @@ VentanaStudio {
         studio.escritura.previsualizar(t)
         dialogoPrevia.open()
     }
-    function mostrarPanel(indice) { ventana.mostrarInferior = true; panelInferior.mostrarExtra(indice) }
+    // abre el panel inferior en una hoja («compilador», «revision», «buscar», «cola»…) o en un grupo («problemas»)
+    function mostrarPanel(clave) { ventana.mostrarInferior = true; panelInferior.mostrar(clave) }
     function pedirInsertar(tipo) { if (ventana.editor()) dialogoInsertar.abrir(tipo) }
     // envuelve lo elegido (o deja el cursor dentro) con una orden: negrita, énfasis, nota al pie
     function envolver(antes, despues) {
@@ -112,7 +126,8 @@ VentanaStudio {
     }
 
     onClosing: close => {
-        if (studio.editor.hayModificados && !permitirCierre) { close.accepted = false; dialogoSalir.open() }
+        if (studio.editor.hayModificados && !permitirCierre) { close.accepted = false; dialogoSalir.open(); return }
+        if (!escribiendo) mostrarInferior = panelEnEscritura        // lo que se recuerda es el panel de Escritura
     }
 
     // ------------------------------------------------------------------ lo que Python pide a la interfaz
@@ -126,7 +141,7 @@ VentanaStudio {
             case "usos": {
                 const q = e ? studio.escritura.enCursor(e.area.text, e.area.cursorPosition) : ({})
                 if (!q.patron) { ventana.mensajes.mostrar("Pon el cursor en una etiqueta, una cita o una orden.", "informacion"); break }
-                ventana.mostrarPanel(6)
+                ventana.mostrarPanel("buscar")
                 studio.busqueda.buscar(q.patron, true, true, false, espacio.abiertos())
                 break
             }
@@ -176,7 +191,7 @@ VentanaStudio {
             case "matriz": dialogoMatriz.abrir(); break
             case "pregunta": dialogoPregunta.abrir(datos); break
             case "autoevaluar": dialogoRubrica.abrir(); break
-            case "revisar_estilo": ventana.mostrarPanel(4); if (e) studio.revisor.revisar(e.ruta, e.area.text); break
+            case "revisar_estilo": ventana.mostrarPanel("revision"); if (e) studio.revisor.revisar(e.ruta, e.area.text); break
             case "plantillas": dialogoPlantillas.abrir(datos.plantilla || ""); break
             case "texto_alternativo": if (datos.figura) dialogoAlt.abrir(datos.figura); break
             case "nueva_ficha": dialogoFicha.nuevaPara(datos.libro || null, datos); break
@@ -208,8 +223,14 @@ VentanaStudio {
     }
     Connections {
         target: studio.compilacion
-        function onTerminada(ruta, ok) { if (ruta === p.principal && !ok) ventana.mostrarPanel(0) }
-        function onProblemasCambiados() { if (studio.compilacion.origenRegistro === "revisión de dependencias") ventana.mostrarPanel(0) }
+        // una compilación que falla deja elegida la hoja de sus problemas; el panel solo se abre solo si se pidió en
+        // Ajustes (apagado por omisión: abrirlo encoge el editor mientras se escribe; la franja ya dice el primero)
+        function onTerminada(ruta, ok) {
+            if (ruta !== p.principal || ok) return
+            panelInferior.mostrar("compilador")
+            if (studio.ajustes.abrirPanelAlFallar && ventana.escribiendo) ventana.mostrarInferior = true
+        }
+        function onProblemasCambiados() { if (studio.compilacion.origenRegistro === "revisión de dependencias") ventana.mostrarPanel("compilador") }
     }
     Connections { target: p; function onAviso(texto, tipo) { ventana.mensajes.mostrar(texto, tipo) } }
     Connections { target: studio.editor; function onAviso(texto, tipo) { ventana.mensajes.mostrar(texto, tipo) } }
@@ -229,8 +250,6 @@ VentanaStudio {
                                        () => studio.biblioteca.citarAplicando(id))
         }
     }
-
-    Shortcut { sequence: "Ctrl+B"; onActivated: if (ventana.accion("compilar.compilar").habilitada) studio.compilacion.compilar() }
 
     // soltar un .tex en la ventana abre su proyecto
     DropArea {
@@ -268,12 +287,12 @@ VentanaStudio {
             QQC2.ToolButton {
                 visible: ventana.escribiendo
                 icon.name: "go-previous"
-                display: QQC2.AbstractButton.IconOnly
-                text: "Tus documentos (Ctrl+1)"
-                Accessible.name: text
+                text: "Documentos"                       // con su rótulo: una flecha sola no decía adónde volvía
+                Accessible.name: "Volver a tus documentos"
                 onClicked: studio.interfaz.fijarVista("proyectos")
-                QQC2.ToolTip.text: text
+                QQC2.ToolTip.text: "Volver a tus documentos (Ctrl+1)"
                 QQC2.ToolTip.visible: hovered
+                QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
             }
             ColumnLayout {
                 visible: ventana.escribiendo
@@ -397,7 +416,7 @@ VentanaStudio {
                 MenuAcciones { id: menuTodo; acciones: ventana.acciones; conAtajos: true; elementos: ventana.acciones ? ventana.acciones.menus : [] }
             }
         }
-        Rectangle { Layout.fillWidth: true; implicitHeight: 1; color: Qt.alpha(Kirigami.Theme.textColor, 0.1) }
+        Kirigami.Separator { Layout.fillWidth: true }
     }
 
     // ------------------------------------------------------------------ las ranuras
@@ -420,12 +439,13 @@ VentanaStudio {
         EspacioEscritura { id: espacio }
     }
 
-    inferior: PanelInferior {
+    // tres grupos (Problemas · Buscar · Actividad) con las nueve vistas de siempre dentro
+    inferior: PanelTrabajo {
         id: panelInferior
         consola: studio.consola
-        altoPreferido: Kirigami.Units.gridUnit * 11
-        extras: [{ titulo: "Problemas", componente: cProblemas }, { titulo: "Registro de LaTeX", componente: cRegistro }, { titulo: "Cola", componente: cCola }, { titulo: "Historial", componente: cHistorial }, { titulo: "Revisión", componente: cRevision },
-                 { titulo: "Comprobación", componente: cComprobacion }, { titulo: "Buscar en el proyecto", componente: cBusqueda }]
+        nProblemas: studio.proyectos.hayAbierto ? studio.compilacion.nErrores + studio.compilacion.nAvisos : 0
+        vistas: ({ compilador: cProblemas, revision: cRevision, comprobacion: cComprobacion, buscar: cBusqueda,
+                   latex: cRegistro, cola: cCola, historial: cHistorial })
     }
     // los problemas de la compilación: ListaErrores de gui-comun 3.1, con los filtros por nivel de LaTeX en su cabecera
     Component {
@@ -443,12 +463,13 @@ VentanaStudio {
                           : c.origenRegistro === "" ? "Sin registro todavía" : c.nProblemas === 0 ? "Sin errores ni avisos" : "Todos los problemas están filtrados"
             explicacionVacia: studio.proyectos.hayAbierto && c.origenRegistro === "" ? "Compila (F5) para leer los errores y avisos con su archivo y su línea." : ""
             cabecera: [
-                // los filtros por nivel, en un pozo: píldoras con el punto de su color y su cuenta, teñidas si se ven
+                // los filtros por nivel, en un pozo: píldoras con el punto de su color y su cuenta, teñidas si se ven;
+                // con la cuenta en cero van en neutro (rojo y naranja con «0» era una alarma sin motivo)
                 // (antes, tres botones marcados en azul pleno con el emblema rojo dentro)
                 GrupoOpciones {
                     titulo: "Qué problemas se ven"
-                    OpcionColor { compacta: true; text: "Errores  " + listaProblemas.c.nErrores; color: Kirigami.Theme.negativeTextColor; elegida: listaProblemas.c.mostrarErrores; onClicked: listaProblemas.c.mostrarErrores = !listaProblemas.c.mostrarErrores; descripcion: "Mostrar u ocultar los errores" }
-                    OpcionColor { compacta: true; text: "Avisos  " + listaProblemas.c.nAvisos; color: Kirigami.Theme.neutralTextColor; elegida: listaProblemas.c.mostrarAvisos; onClicked: listaProblemas.c.mostrarAvisos = !listaProblemas.c.mostrarAvisos; descripcion: "Mostrar u ocultar los avisos" }
+                    OpcionColor { compacta: true; text: "Errores  " + listaProblemas.c.nErrores; color: listaProblemas.c.nErrores > 0 ? Kirigami.Theme.negativeTextColor : Kirigami.Theme.disabledTextColor; elegida: listaProblemas.c.mostrarErrores; onClicked: listaProblemas.c.mostrarErrores = !listaProblemas.c.mostrarErrores; descripcion: "Mostrar u ocultar los errores" }
+                    OpcionColor { compacta: true; text: "Avisos  " + listaProblemas.c.nAvisos; color: listaProblemas.c.nAvisos > 0 ? Kirigami.Theme.neutralTextColor : Kirigami.Theme.disabledTextColor; elegida: listaProblemas.c.mostrarAvisos; onClicked: listaProblemas.c.mostrarAvisos = !listaProblemas.c.mostrarAvisos; descripcion: "Mostrar u ocultar los avisos" }
                     OpcionColor { compacta: true; text: "Tipografía  " + listaProblemas.c.nTipografia; color: Kirigami.Theme.disabledTextColor; elegida: listaProblemas.c.mostrarTipografia; onClicked: listaProblemas.c.mostrarTipografia = !listaProblemas.c.mostrarTipografia; descripcion: "Mostrar u ocultar los avisos tipográficos (Overfull, Underfull)" }
                 },
                 QQC2.Label { Layout.fillWidth: true; text: listaProblemas.c.origenRegistro ? "de " + listaProblemas.c.origenRegistro.split("/").pop() : ""; elide: Text.ElideMiddle; font: Kirigami.Theme.smallFont; color: Kirigami.Theme.disabledTextColor },
@@ -563,7 +584,7 @@ VentanaStudio {
                 padding: Kirigami.Units.largeSpacing
                 wrapMode: Text.WordWrap
                 color: Kirigami.Theme.disabledTextColor
-                text: "Además: Ctrl+B compila (como F5); Ctrl+clic en el editor va al PDF (SyncTeX); doble clic en el PDF vuelve al código; Ctrl+rueda en el PDF cambia el zoom; Intro en la búsqueda va a la siguiente, Mayús+Intro a la anterior; Ctrl+K abre la paleta de órdenes."
+                text: "Además: Ctrl+clic en el editor va al PDF (SyncTeX); doble clic en el PDF vuelve al código; Ctrl+rueda en el PDF cambia el zoom; Intro en la búsqueda va a la siguiente, Mayús+Intro a la anterior; Ctrl+K abre la paleta de órdenes."
             }
         }
     }
@@ -573,7 +594,7 @@ VentanaStudio {
         espacio: espacio
         controlador: studio.editor
         fragmentos: studio.fragmentos
-        onBuscarProyecto: texto => { ventana.mostrarPanel(6); Qt.callLater(() => ventana.buscarEnProyecto(texto)) }
+        onBuscarProyecto: texto => { ventana.mostrarPanel("buscar"); Qt.callLater(() => ventana.buscarEnProyecto(texto)) }
         onZoom: paso => espacio.zoom(paso)
         onAviso: (texto, tipo) => ventana.mensajes.mostrar(texto, tipo)
     }

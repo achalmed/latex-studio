@@ -172,6 +172,10 @@ class Ajustes(QObject):
                              lambda self, v: (self._s.setValue("editor/ajustar", bool(v)), self.cambiado.emit()), notify=cambiado)
     compilarAlGuardar = Property(bool, lambda self: self._bool("editor/compilar_al_guardar", False),
                                  lambda self, v: (self._s.setValue("editor/compilar_al_guardar", bool(v)), self.cambiado.emit()), notify=cambiado)
+    # Abrir el panel inferior cuando una compilación falla: apagado por omisión (encoge el editor mientras se escribe;
+    # la franja bajo el editor ya dice el primer problema)
+    abrirPanelAlFallar = Property(bool, lambda self: self._bool("editor/abrir_panel_al_fallar", False),
+                                  lambda self, v: (self._s.setValue("editor/abrir_panel_al_fallar", bool(v)), self.cambiado.emit()), notify=cambiado)
     # La revisión ortográfica de KDE (Sonnet, en su idioma predeterminado): apagada por omisión en código LaTeX.
     revisarOrtografia = Property(bool, lambda self: self._bool("editor/ortografia", False),
                                  lambda self, v: (self._s.setValue("editor/ortografia", bool(v)), self.cambiado.emit()), notify=cambiado)

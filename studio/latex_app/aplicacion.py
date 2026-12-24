@@ -442,6 +442,10 @@ def construir(app: Aplicacion, cache: Path | None = None) -> dict:
     # --- Compilar
     acciones.registrar("compilar.compilar", "&Compilar", "run-build", "F5", "Compilar", habilitada=False, al_disparar=compilacion.compilar, operacion="escritura",
                        descripcion="El proyecto abierto con su compilador y su motor (también Ctrl+B)")
+    # Ctrl+B, el segundo atajo de compilar: una acción del menú (la barra de menú es la única que registra atajos; antes
+    # era un `Shortcut` suelto en Main.qml, que ni la paleta ni «Atajos de teclado» conocían)
+    acciones.registrar("compilar.compilar_b", "Compilar (atajo &alterno)", "run-build", "Ctrl+B", "Compilar", habilitada=False, al_disparar=compilacion.compilar,
+                       operacion="escritura", descripcion="Lo mismo que Compilar (F5), para quien trae Ctrl+B en los dedos")
     acciones.registrar("compilar.reconstruir", "&Reconstruir todo", "run-build-clean", "F6", "Compilar", habilitada=False, al_disparar=compilacion.reconstruir, operacion="escritura",
                        descripcion="Limpia los auxiliares y compila de nuevo (bibliografía incluida)")
     acciones.registrar("compilar.borrador", "Comprobar sin PDF (&borrador)", "document-preview", None, "Compilar", habilitada=False,
@@ -489,13 +493,12 @@ def construir(app: Aplicacion, cache: Path | None = None) -> dict:
                       "archivo.cerrar", "proyecto.cerrar", "|", "escritorio.pdf", "escritorio.dolphin", "escritorio.carpeta", "escritorio.terminal",
                       "escritorio.copiar", "escritorio.editor", "archivo.texstudio", "|", "archivo.salir"]),
         ("&Editar", ["editar.buscar", "editar.reemplazar", "editar.ir_linea", "|", "editar.completar", "editar.comentar", "|", *editar.elementos]),
-        ("&LaTeX", menu_latex),
-        ("&Matemáticas", menu_mate),
-        ("&Tablas", menu_tablas),
-        ("&Bibliografía", menu_bib),
+        # Matemáticas, Tablas y Bibliografía son submenús de LaTeX: once menús en la barra pasaban de lo que se recorre
+        # de un vistazo (modernización del 2026-12-24); las órdenes, sus atajos y sus grupos en la paleta no cambian
+        ("&LaTeX", menu_latex + ["|", ("&Matemáticas", menu_mate), ("&Tablas", menu_tablas), ("&Bibliografía", menu_bib)]),
         ("&Ver", ["ver.proyectos", "ver.escritura", "|", "ventana.navegacion", "ver.okular", "ver.pdf", "ventana.inferior", "|",
                   "ver.acercar", "ver.alejar", "ver.ajustar", "|", "ventana.pantalla_completa"]),
-        ("&Compilar", ["compilar.compilar", "compilar.reconstruir", "compilar.borrador", "compilar.simular", "compilar.cancelar", "|", "compilar.seleccion", "|",
+        ("&Compilar", ["compilar.compilar", "compilar.compilar_b", "compilar.reconstruir", "compilar.borrador", "compilar.simular", "compilar.cancelar", "|", "compilar.seleccion", "|",
                        "compilar.siguiente", "compilar.anterior", "comprobar.siguiente", "comprobar.anterior", "synctex.pdf", "|", "compilar.dependencias", "compilar.limpiar", "|", "compilar.al_guardar", "historial.vaciar"]),
         ("&Herramientas", ["documento.configurar", "escritura.ayuda_ia", "escritura.entrega", "escritura.autoevaluar", "|", "escritura.matriz",
                            "escritura.pregunta", "escritura.revisar", "escritura.plantillas", "|", "texstudio.configurar", "okular.configurar", "|", "ventana.paleta"]),
@@ -521,7 +524,7 @@ def construir(app: Aplicacion, cache: Path | None = None) -> dict:
         hay_proyecto, hay_archivo = proyectos.hayAbierto, bool(editor.actual)
         ocupado = compilacion.enCurso
         p = proyectos.proyecto_abierto()
-        for nombre in ("compilar.compilar", "compilar.reconstruir", "compilar.simular", "compilar.dependencias"):
+        for nombre in ("compilar.compilar", "compilar.compilar_b", "compilar.reconstruir", "compilar.simular", "compilar.dependencias"):
             acciones.habilitar(nombre, hay_proyecto)
         acciones.habilitar("compilar.limpiar", hay_proyecto and not ocupado)
         acciones.habilitar("compilar.borrador", bool(p and p.compilador == "main.sh"))

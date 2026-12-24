@@ -1,12 +1,16 @@
 // TarjetaProyecto — un documento en la página de proyectos (rediseño del 2026-11-17, decisiones §1.17): la miniatura de
-// la primera página de su PDF (o el icono de su estado si aún no tiene), su título, su tipo y cuándo se compiló, y un
-// punto con su estado. Clic: elegirlo (Ctrl+clic: marcarlo para compilar en cola); doble clic: abrirlo. Sin colores
+// la primera página de su PDF (o el icono de su estado si aún no tiene), su título, su tipo y su estado.
+// El estado se dice tres veces (modernización del 2026-12-24; R16: nunca solo con color): una banda del color de su
+// nivel bajo la miniatura, un icono con forma propia (✓, aviso, error, reloj, sin compilar) y el texto («Compilado ·
+// hace 3 min», «2 errores»). Antes era un punto de color que entre «Sin compilar» y «Compilado» solo cambiaba de tono.
+// Clic: elegirlo (Ctrl+clic o Espacio: marcarlo para compilar en cola); doble clic o Intro: abrirlo. Sin colores
 // propios: el estado toma los del tema (positivo, neutro, negativo).
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls as QQC2
 import org.kde.kirigami as Kirigami
 import GuiComun
+import GuiComun.Diseno
 
 QQC2.AbstractButton {
     id: raiz
@@ -14,6 +18,11 @@ QQC2.AbstractButton {
     property var fila: ({ nombre: "", titulo: "", tipo: "", hace: "", estado: "", clave: "", nivel: "", problemas: "", relativa: "", pdf: "", ruta: "" })
     property bool elegida: false
     property bool marcada: false
+    property bool conFoco: false                           // la actual de la cuadrícula cuando esta tiene el foco del teclado
+    readonly property bool sinProblemas: !fila.problemas || fila.problemas === "—" || fila.problemas === "ninguno"
+    // el estado en palabras: lo que pasó y cuándo; con problemas, cuántos
+    readonly property string textoEstado: (fila.estado || "") + (fila.clave === "compilado" && fila.hace && fila.hace !== "nunca" ? " · " + fila.hace : "")
+                                          + (fila.clave !== "compilado" && !sinProblemas ? " · " + fila.problemas : "")
     readonly property color colorEstado: fila.nivel === "negativo" ? Kirigami.Theme.negativeTextColor
                                        : fila.nivel === "neutro" ? Kirigami.Theme.neutralTextColor
                                        : fila.nivel === "positivo" ? Kirigami.Theme.positiveTextColor
@@ -36,7 +45,8 @@ QQC2.AbstractButton {
     hoverEnabled: true
     padding: Kirigami.Units.largeSpacing
     topPadding: Kirigami.Units.smallSpacing * 1.5
-    Accessible.name: (fila.titulo || fila.nombre) + ", " + fila.estado
+    focusPolicy: Qt.NoFocus                                // el foco es de la cuadrícula (flechas, Intro, Espacio)
+    Accessible.name: (fila.titulo || fila.nombre) + ", " + fila.tipo + ", " + textoEstado + (marcada ? ", marcado" : "")
     onClicked: elegir(false)
     onDoubleClicked: abrir()
     TapHandler { acceptedModifiers: Qt.ControlModifier; onTapped: raiz.elegir(true) }
@@ -46,9 +56,9 @@ QQC2.AbstractButton {
         // la elegida como el esquema de color de la ventana (EstiloSeleccion, gui-comun 4.4): con el predeterminado,
         // teñida del acento con su borde; con «Lliphi Dark», el bloque lleno como en Dolphin. Al pasar, un velo tenue
         color: raiz.elegida ? EstiloSeleccion.fondo(Kirigami.Theme.backgroundColor, Kirigami.Theme.highlightColor, raiz.hovered ? 0.14 : 0.10)
-             : raiz.hovered ? Qt.alpha(Kirigami.Theme.textColor, 0.04) : Kirigami.Theme.backgroundColor
-        border.width: raiz.elegida ? 2 : 1
-        border.color: raiz.elegida ? Kirigami.Theme.highlightColor
+             : raiz.hovered ? Diseno.capa(Diseno.alfaPozo) : Kirigami.Theme.backgroundColor
+        border.width: raiz.elegida || raiz.conFoco ? 2 : 1
+        border.color: raiz.conFoco ? Kirigami.Theme.focusColor : raiz.elegida ? Kirigami.Theme.highlightColor
                     : raiz.marcada ? Qt.alpha(Kirigami.Theme.highlightColor, 0.6) : Qt.alpha(Kirigami.Theme.textColor, raiz.hovered ? 0.25 : 0.14)
     }
 
@@ -58,7 +68,7 @@ QQC2.AbstractButton {
             Layout.fillWidth: true
             Layout.preferredHeight: width * 0.62
             radius: Kirigami.Units.cornerRadius
-            color: Qt.alpha(Kirigami.Theme.textColor, 0.04)
+            color: Diseno.capa(Diseno.alfaPozo)
             clip: true
             Image {
                 id: miniatura
@@ -83,6 +93,12 @@ QQC2.AbstractButton {
                 color: raiz.fila.clave === "errores" ? Kirigami.Theme.negativeTextColor : Kirigami.Theme.disabledTextColor
                 opacity: 0.6
             }
+            Rectangle {                                        // la banda del estado, del color de su nivel
+                anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom
+                height: Diseno.trazoGrueso + 1
+                color: raiz.colorEstado
+                opacity: raiz.fila.nivel ? 1 : 0.5
+            }
             Rectangle {                                        // marcada para la cola
                 visible: raiz.marcada
                 anchors.top: parent.top; anchors.right: parent.right; anchors.margins: Kirigami.Units.smallSpacing
@@ -103,7 +119,7 @@ QQC2.AbstractButton {
         }
         QQC2.Label {
             Layout.fillWidth: true
-            text: raiz.fila.tipo + " · " + raiz.fila.hace
+            text: raiz.fila.tipo
             font: Kirigami.Theme.smallFont
             color: raiz.tenue
             elide: Text.ElideRight
@@ -111,18 +127,23 @@ QQC2.AbstractButton {
         RowLayout {
             Layout.fillWidth: true
             spacing: Kirigami.Units.smallSpacing
-            Rectangle { implicitWidth: Kirigami.Units.smallSpacing * 2; implicitHeight: implicitWidth; radius: width / 2; color: raiz.colorEstado }
+            Kirigami.Icon {
+                source: (raiz.fila.icono && raiz.fila.icono.estado) || "action-unavailable-symbolic"
+                implicitWidth: Kirigami.Units.iconSizes.small
+                implicitHeight: implicitWidth
+                isMask: true
+                color: raiz.elegida ? raiz.tinta : raiz.colorEstado
+            }
             QQC2.Label {
                 Layout.fillWidth: true
-                text: raiz.fila.clave === "compilado" || !raiz.fila.problemas || raiz.fila.problemas === "—" || raiz.fila.problemas === "ninguno"
-                      ? raiz.fila.estado : raiz.fila.problemas
+                text: raiz.textoEstado
                 font: Kirigami.Theme.smallFont
-                color: raiz.fila.nivel === "negativo" ? Kirigami.Theme.negativeTextColor : raiz.tinta
+                color: raiz.fila.nivel === "negativo" && !raiz.elegida ? Kirigami.Theme.negativeTextColor : raiz.tinta
                 elide: Text.ElideRight
             }
         }
     }
-    QQC2.ToolTip.text: fila.relativa
+    QQC2.ToolTip.text: fila.relativa + "\n" + textoEstado
     QQC2.ToolTip.visible: hovered
     QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay * 3
 }

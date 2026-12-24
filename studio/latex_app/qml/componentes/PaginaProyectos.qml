@@ -11,6 +11,7 @@ import QtQuick.Controls as QQC2
 import org.kde.kirigami as Kirigami
 import QtCore
 import GuiComun
+import GuiComun.Diseno
 
 QQC2.SplitView {
     id: raiz
@@ -36,9 +37,9 @@ QQC2.SplitView {
     function enfocarFiltro() { filtro.forceActiveFocus(); filtro.selectAll() }
     function compilarMarcados() {
         const rutas = marcados.length > 0 ? marcados : (actual !== "" ? [actual] : [])
-        if (rutas.length === 0) { ventana.mensajes.mostrar("Marca uno o más documentos con Ctrl+clic.", "aviso"); return }
+        if (rutas.length === 0) { ventana.mensajes.mostrar("Marca uno o más documentos con Ctrl+clic o con Espacio.", "aviso"); return }
         const n = studio.compilacion.encolar(rutas)
-        ventana.mensajes.mostrar(n + " proyecto" + (n === 1 ? "" : "s") + " en la cola de compilación (panel inferior › Cola).", "informacion")
+        ventana.mensajes.mostrar(n + " proyecto" + (n === 1 ? "" : "s") + " en la cola de compilación (F4 › Actividad › Cola).", "informacion")
     }
 
     orientation: Qt.Horizontal
@@ -80,6 +81,7 @@ QQC2.SplitView {
                     id: filtro
                     Layout.preferredWidth: Kirigami.Units.gridUnit * 12
                     placeholderText: "Filtrar proyectos"
+                    Accessible.name: placeholderText
                     onTextChanged: raiz.filtrar(text)
                     Keys.onDownPressed: raiz.enLista ? tabla.forceActiveFocus() : rejilla.forceActiveFocus()
                 }
@@ -98,6 +100,7 @@ QQC2.SplitView {
 
         GridView {
             id: rejilla
+            objectName: "rejillaProyectos"
             Layout.fillWidth: true
             Layout.fillHeight: true
             visible: !raiz.enLista
@@ -109,7 +112,15 @@ QQC2.SplitView {
             topMargin: Kirigami.Units.largeSpacing
             model: raiz.p.tarjetas
             keyNavigationEnabled: true
+            activeFocusOnTab: true
+            focus: true
             Accessible.name: "Documentos"
+            Accessible.role: Accessible.List
+            Accessible.description: "Flechas para moverse, Intro abre, Espacio marca para compilar en cola"
+            // la actual sigue a la elegida (un clic, la paleta, volver de Escritura): las flechas parten de ella
+            function seguir() { const i = raiz.p.tarjetas.findIndex(t => t.ruta === raiz.actual); if (i >= 0 && i !== currentIndex) currentIndex = i }
+            Connections { target: raiz; function onActualChanged() { rejilla.seguir() } }
+            onModelChanged: seguir()
             QQC2.ScrollBar.vertical: QQC2.ScrollBar {}
             delegate: Item {
                 required property var modelData
@@ -123,11 +134,14 @@ QQC2.SplitView {
                     fila: parent.modelData
                     elegida: raiz.actual === parent.modelData.ruta
                     marcada: raiz.marcadas.includes(parent.modelData.ruta)
-                    onElegir: marcar => { if (marcar) raiz.marcar(fila.ruta); else raiz.actual = fila.ruta }
+                    conFoco: rejilla.activeFocus && rejilla.currentIndex === parent.index
+                    onElegir: marcar => { rejilla.forceActiveFocus(); if (marcar) raiz.marcar(fila.ruta); else raiz.actual = fila.ruta }
                     onAbrir: raiz.abrir(fila.ruta)
                 }
             }
             Keys.onReturnPressed: if (raiz.actual) raiz.abrir(raiz.actual)
+            Keys.onEnterPressed: if (raiz.actual) raiz.abrir(raiz.actual)
+            Keys.onSpacePressed: if (raiz.actual) raiz.marcar(raiz.actual)          // lo que con el ratón es Ctrl+clic
             onCurrentIndexChanged: if (currentIndex >= 0 && currentIndex < raiz.p.tarjetas.length) raiz.actual = raiz.p.tarjetas[currentIndex].ruta
             Kirigami.PlaceholderMessage {
                 anchors.centerIn: parent
@@ -208,9 +222,9 @@ QQC2.SplitView {
                 Layout.fillWidth: true
                 Layout.preferredHeight: Math.min(width * 1.1, Kirigami.Units.gridUnit * 16)
                 radius: Kirigami.Units.cornerRadius * 2
-                color: Qt.alpha(Kirigami.Theme.textColor, 0.04)
-                border.width: 1
-                border.color: Qt.alpha(Kirigami.Theme.textColor, 0.12)
+                color: Diseno.capa(Diseno.alfaPozo)
+                border.width: Diseno.trazo
+                border.color: Diseno.capa(Diseno.alfaPulsado)
                 clip: true
                 Image {
                     id: miniaturaFicha
@@ -227,17 +241,8 @@ QQC2.SplitView {
                 Layout.fillWidth: true
                 spacing: Kirigami.Units.smallSpacing
                 Kirigami.Heading { level: 2; text: raiz.datos.titulo || raiz.datos.relativa || ""; wrapMode: Text.WordWrap; Layout.fillWidth: true }
-                // la carpeta cortada por el medio (antes se partía en cualquier letra: «…multiarchiv / o»), entera en la ayuda
-                QQC2.Label {
-                    text: raiz.datos.carpeta || ""
-                    elide: Text.ElideMiddle
-                    Layout.fillWidth: true
-                    font: Kirigami.Theme.smallFont
-                    color: Kirigami.Theme.disabledTextColor
-                    QQC2.ToolTip.text: text
-                    QQC2.ToolTip.visible: truncated && zonaCarpeta.hovered
-                    HoverHandler { id: zonaCarpeta }
-                }
+                // la carpeta en una línea, cortada por el principio si no cabe (su final la distingue); entera en la ayuda
+                EtiquetaRuta { ruta: raiz.datos.carpeta || ""; Layout.fillWidth: true }
                 RowLayout {
                     spacing: Kirigami.Units.smallSpacing
                     // el estado y la categoría como etiquetas (antes, con el mismo borde que los botones de debajo)
@@ -252,9 +257,20 @@ QQC2.SplitView {
                 BotonPrincipal { text: "Abrir"; icon.name: "document-edit-symbolic"; onClicked: raiz.abrir(raiz.actual); QQC2.ToolTip.text: "Escribir con el PDF al lado (Intro o doble clic)"; QQC2.ToolTip.visible: hovered && QQC2.ToolTip.text !== ""; QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay }
                 QQC2.Button { text: "Compilar"; icon.name: "run-build"; onClicked: studio.compilacion.lanzar(raiz.actual, "compilar"); QQC2.ToolTip.text: "Con su compilador y su motor"; QQC2.ToolTip.visible: hovered && QQC2.ToolTip.text !== ""; QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay }
                 QQC2.Button { text: "Configurar"; icon.name: "document-properties"; onClicked: studio.interfaz.pedir("configurar_documento", { ruta: raiz.actual }); QQC2.ToolTip.text: "Título, autor, tema y opciones de su clase"; QQC2.ToolTip.visible: hovered && QQC2.ToolTip.text !== ""; QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay }
-                QQC2.Button { text: "Ver el PDF"; icon.name: "document-preview"; visible: !!raiz.datos.pdf; onClicked: studio.escritorio.abrirConAplicacion(raiz.datos.pdf) }
-                QQC2.Button { text: "TeXstudio"; icon.name: "document-edit"; visible: studio.sistema.hayTexstudio; onClicked: studio.sistema.abrirEnTexstudio(raiz.actual, 1, raiz.actual) }
-                QQC2.Button { text: "Dolphin"; icon.name: "system-file-manager"; onClicked: studio.escritorio.mostrarEnDolphin(raiz.actual) }
+                // lo ocasional, a un gesto: antes eran seis botones del mismo peso en dos filas
+                QQC2.Button {
+                    text: "Más"
+                    icon.name: "overflow-menu"
+                    Accessible.name: "Más acciones del documento"
+                    onClicked: menuFicha.popup(this, 0, height)
+                    QQC2.Menu {
+                        id: menuFicha
+                        QQC2.MenuItem { text: "Ver el PDF con su aplicación"; icon.name: "document-preview"; enabled: !!raiz.datos.pdf; onTriggered: studio.escritorio.abrirConAplicacion(raiz.datos.pdf) }
+                        QQC2.MenuItem { text: "Abrir en TeXstudio"; icon.name: "document-edit"; enabled: studio.sistema.hayTexstudio; onTriggered: studio.sistema.abrirEnTexstudio(raiz.actual, 1, raiz.actual) }
+                        QQC2.MenuItem { text: "Mostrar en Dolphin"; icon.name: "system-file-manager"; onTriggered: studio.escritorio.mostrarEnDolphin(raiz.actual) }
+                        QQC2.MenuItem { text: "Copiar la ruta"; icon.name: "edit-copy"; onTriggered: studio.sistema.copiarRuta(raiz.actual) }
+                    }
+                }
             }
             Kirigami.FormLayout {
                 visible: raiz.actual !== ""

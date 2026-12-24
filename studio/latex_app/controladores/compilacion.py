@@ -232,7 +232,7 @@ class Compilacion(QObject):
         if lote["total"] <= 0:
             return
         if lote["fallos"]:
-            self.aviso.emit(f"Cola terminada: {lote['ok']} de {lote['total']} compilaron; fallaron {', '.join(lote['fallos'])} (panel inferior › Cola).", "error")
+            self.aviso.emit(f"Cola terminada: {lote['ok']} de {lote['total']} compilaron; fallaron {', '.join(lote['fallos'])} (F4 › Actividad › Cola).", "error")
         else:
             self.aviso.emit(f"Cola terminada: los {lote['total']} proyectos compilaron.", "positivo")
 
