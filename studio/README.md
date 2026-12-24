@@ -76,6 +76,13 @@ contrato: `docs/configuracion-de-documentos.md` §7). Lo propio de LaTeX Studio:
 categoría y el compilador de cada proyecto, los problemas explicados, la cola y el historial. La revisión ortográfica
 del editor está apagada por omisión (Ajustes › Editor).
 
+**El panel de abajo (F4), en tres grupos** (2026-12-24; decisiones §1.31): **Problemas** (Compilador · Revisión ·
+Comprobación), **Buscar** en el proyecto y **Actividad** (Registro de LaTeX · Cola · Historial · Salida · Aplicación). Es
+de Escritura: en Proyectos está cerrado salvo que se abra con F4. Compilar no lo abre (nada se mueve mientras se
+escribe): el primer problema se dice bajo el editor y F4 enseña los demás; Ajustes › Compilación lo cambia. Los menús
+Matemáticas, Tablas y Bibliografía están dentro de **LaTeX**. En Proyectos, las flechas recorren las tarjetas, Intro
+abre y Espacio marca para compilar en cola (con el ratón, Ctrl+clic).
+
 **Escribir como en TeXstudio** (2026-12-23; decisiones §1.30). Los menús Formato, LaTeX, Matemáticas y Tablas llevan las órdenes
 de edición; con algo elegido, lo envuelven, y negrita o cursiva se quitan repitiéndolas. A la izquierda, la pestaña
 **Símbolos** busca por nombre. Abajo, **Comprobación** enseña lo que se ve sin compilar y **Buscar en el proyecto** mira
@@ -121,9 +128,9 @@ La lista completa, generada de las acciones: Ayuda › Atajos de teclado.
 | `latex_app/configuracion.py` | la configuración de un documento (sin Qt): busca el `latex-studio.yml` de su marco, lee los valores del preámbulo, calcula la diferencia y la escribe al confirmar (`../docs/configuracion-de-documentos.md`) |
 | `latex_app/compilador.py` | la orden de la CLI, la lectura del registro y `receta()`: los pasos de cada proyecto según su compilador (sin Qt) |
 | `latex_app/controladores/` | lo que QML ve: `ajustes`, `proyectos`, `editor`, `compilacion`, `escritura` (definición, usos, vista previa), `visor`, `historial` |
-| `latex_app/qml/` | `Main.qml` sobre `GuiComun.VentanaStudio` y los componentes propios (`componentes/`: `PaginaProyectos`, `BarraLateral`, `EspacioEscritura`, `RegistroCompilacion`, `Cola`, `HistorialCompilaciones`, `DialogoAjustesStudio`, `DialogoConfigurarDocumento`); el editor, la barra de búsqueda y la lista de problemas son de `gui-comun` 3.1 (`EditorTexto`, `BarraBuscarReemplazar`, `ListaErrores`, `gui_comun.editor.ControladorEditor`) y el visor PDF, de la 3.2 (`VistaPdf`, `gui_comun.visor_pdf.VisorPdf`, del que hereda `studio/latex_app/controladores/visor.py` para SyncTeX) |
+| `latex_app/qml/` | `Main.qml` sobre `GuiComun.VentanaStudio` y los componentes propios (`componentes/`: `PaginaProyectos`, `BarraLateral`, `EspacioEscritura`, `PanelTrabajo` (el panel inferior), `EtiquetaRuta`, `RegistroCompilacion`, `Cola`, `HistorialCompilaciones`, `DialogoAjustesStudio`, `DialogoConfigurarDocumento`); el editor, la barra de búsqueda y la lista de problemas son de `gui-comun` 3.1 (`EditorTexto`, `BarraBuscarReemplazar`, `ListaErrores`, `gui_comun.editor.ControladorEditor`) y el visor PDF, de la 3.2 (`VistaPdf`, `gui_comun.visor_pdf.VisorPdf`, del que hereda `studio/latex_app/controladores/visor.py` para SyncTeX) |
 | `ejemplo/` | `proyectos/`: el árbol de muestra de las pruebas y las capturas (multiarchivo con Biber, BibTeX con comentario mágico, con error, con `latexmkrc`, un marco con compilador propio); los `.tex` sueltos de la ventana 2.0 |
-| `capturar.py` | las capturas de la documentación sobre la muestra compilada, con `HOME` y caché temporales (`--lateral N` elige la pestaña de la izquierda; `--insertar <tipo>` abre el diálogo de insertar) |
+| `capturar.py` | las capturas de la documentación sobre la muestra compilada, con `HOME` y caché temporales (`--lateral N` elige la pestaña de la izquierda; `--insertar <tipo>` abre el diálogo de insertar; `--panel <hoja>` la del panel inferior; `--limite S` el plazo de la cola). Su caché de TeX es propia y persistente (`$XDG_CACHE_HOME/latex-studio/captura/`): la primera captura la construye, unos 40 s |
 
 ## Uso
 

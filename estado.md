@@ -1,7 +1,7 @@
 ---
 tipo: estado
 estado: activo
-actualizado: 2026-12-23
+actualizado: 2026-12-24
 ---
 # estado.md — latex-studio
 
@@ -9,6 +9,7 @@ actualizado: 2026-12-23
 
 | fecha | qué | dónde se ve |
 |---|---|---|
+| 2026-12-24 | **Modernización de la ventana** (programa de modernización del escritorio; rama `claude/modernizacion-d94703`, sin fusionar ni empujar; decisiones §1.31): el capturador ya no se cuelga en lote (con la carpeta de inicio temporal LuaTeX rehacía su base de fuentes en cada corrida, 39 s contra 1,4 s: ahora lleva su `TEXMFVAR` y un plazo, `--limite`); las rutas se cortan por la izquierda y con «~» (`EtiquetaRuta`); 31 controles sin texto con nombre accesible; Ctrl+B es una acción del menú Compilar, no un `Shortcut`; el panel inferior en tres grupos (`PanelTrabajo`: Problemas, Buscar, Actividad), cerrado en Proyectos y sin abrirse solo al compilar (se puede pedir en Ajustes); once menús en ocho sin perder órdenes; tarjetas con estado en icono y texto, rejilla con teclado (flechas, Intro, Espacio) y menú «Más»; contadores en cero sin color de alarma; 390 pruebas, 7 nuevas | `tests/test_modernizacion.py` · `tests/qml_estatico.py` · `docs/decisiones.md` §1.31 · capturas de antes y después en `meta/programa/08-mantenimiento/modernizacion-escritorio-2026-12-24/figuras/` |
 | 2026-12-23 | **Las herramientas de TeXstudio, en la ventana** (gui-comun 4.5; pedido del autor; fusionado en `main`): menús Formato, LaTeX, Matemáticas y Tablas; panel de símbolos; matriz celda por celda; vista previa de lo elegido; ir a la definición, usos y cambiar una etiqueta en todo el proyecto; buscar en el proyecto; comprobación de sintaxis sin compilar; fragmentos propios; marcadores, recorrido y análisis del texto | `docs/decisiones.md` §1.30; `tests/test_edicion_latex.py`, `tests/test_escritura.py` |
 | 2026-12-06 | **El repo de GitHub pasa a llamarse `latex-studio`** (antes `scripts_for_latex`): el nombre de GitHub dice el nombre real del proyecto. `origin` reapuntado, `meta/workspace.yml` y la documentación al día; GitHub redirige las URL viejas. Supera §1.5 y §1.6 de `docs/decisiones.md`, que daban el remoto por intocable. | `git remote -v`; `meta/workspace.yml` |
 | 2026-11-24 | **La ayuda de la IA por parte, también en docencia** (plan «aprender y enseñar», fase 4.4): el marco de docencia declara `ayuda:` y la acción Ctrl+Alt+A se enciende en sus sesiones, decks y hojas de apuntes; el prompt lo elige el cuadro del marco (`docencia/config/ayuda-ia.yml`) y las partes son sus `\section`. La ventana no cambió; el contrato §10 dice cómo lo declara docencia | `docs/configuracion-de-documentos.md` §10; `docencia/scripts/test_ayuda_ia.py` |
@@ -45,6 +46,17 @@ nada en curso
 
 ## Por hacer
 
+- 2026-12-24 · dueño: director · integrar `claude/modernizacion-d94703` en `main` (cuatro commits, sin empujar) y
+  regenerar `studio/suite.yml` con `python3 core/suites.py generar --aplicar` (aún dice gui-comun 3.0; la sesión no lo
+  hizo porque escribe en `~/Documents`).
+- 2026-12-24 · dueño: **el autor** · probar la ventana modernizada en la sesión real: el panel inferior en tres grupos
+  (F4), que no se abra solo al compilar (o encender Ajustes › «Abrir el panel al fallar»), los ocho menús, las tarjetas
+  con el teclado. Sin verificar por la sesión: contraste medido, letra a 14 pt, lector de pantalla (Orca), el menú
+  global de Plasma y un recorrido completo solo con teclado.
+- 2026-12-24 · dueño: director · lo que la modernización dejó sin hacer (diagnóstico del programa, §13): pasar a
+  `VentanaBase` (riesgo sin ganancia visible); el papel del PDF sin atenuar en oscuro y «Compilar» en rojo con Lliphi
+  (son de `gui-comun`: «Para promover» del programa); el mensaje del compilador en inglés que se corta en la franja;
+  dividir `BarraLateral.qml`; llevar los `Qt.alpha` y `font.pointSize` sueltos a `Diseno`.
 - 2026-12-23 · dueño: **el autor** · usar en la sesión real lo que llegó de TeXstudio (menús nuevos, Ctrl+Alt+S, Ctrl+Alt+V, F3,
   Ctrl+Mayús+G) sobre un proyecto propio: la sesión lo probó solo con la muestra; lo que no convenza se anota aquí.
 - 2026-11-02 · dueño: director · fusionar en `main` el último tramo de `wip/2026-11-02-reingenieria` (la base

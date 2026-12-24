@@ -4,7 +4,7 @@ estado: activo
 ---
 # CLAUDE.md — latex-studio (repo `latex-studio`)
 
-LaTeX Studio: el entorno de escritura científica (`studio/`, QML + Kirigami sobre `gui-comun` 2.x, familia de los
+LaTeX Studio: el entorno de escritura científica (`studio/`, QML + Kirigami sobre `gui-comun` 4.x, familia de los
 studios) y el compilador del `.tex` suelto (`script_compilar_latex/`, alias `compilar`). Léase antes: `README.md`,
 `estado.md` y, antes de tocar código, `docs/reingenieria.md` con `studio/README.md` (la ventana) o
 `docs/arquitectura.md` (la CLI). Lo general rige desde el `CLAUDE.md` raíz.
@@ -36,13 +36,16 @@ studios) y el compilador del `.tex` suelto (`script_compilar_latex/`, alias `com
 - **Las carpetas de trabajo salen de `core/env.py`** (`WRITING_DIR`, `DESPACHO_DIR`; el entorno manda) y las del usuario
   van a QSettings: ninguna ruta de la máquina ni nombre del despacho en el repo, las pruebas o las capturas. **Ninguna
   prueba ni sesión abre, lee ni compila documentos del despacho**: las pruebas usan `studio/ejemplo/proyectos/`.
-- **Lo común de los studios es de `gui-comun`** (repo `~/Documents/gui-comun`, paquete `gui_comun` 2.x): la ventana de
-  trabajo y sus paneles (módulo QML `GuiComun`: `VentanaStudio`, `TablaDatos`, `PanelDetalles`, `ListaDiagnosticos`,
+- **Lo común de los studios es de `gui-comun`** (repo `~/Documents/gui-comun`, paquete `gui_comun` 4.x): la ventana de
+  trabajo y sus paneles (módulo QML `GuiComun`: `VentanaStudio`, `TablaDatos`, `ListaErrores`, `EditorTexto`, `VistaPdf`,
   `VistaTexto`…), las acciones, las tareas, la consola, los modelos. Un arreglo ahí se hace en `gui-comun`.
 - **Python no construye interfaz y QML no ejecuta procesos** (`gui-comun/docs/arquitectura-qml-kirigami.md` §4.2): los
   controladores (`studio/latex_app/controladores/`) exponen modelos, propiedades y `@Slot`; el QML
   (`studio/latex_app/qml/`) pinta y pide. Cada operación existe una sola vez, en `studio/latex_app/aplicacion.py`
   (`Acciones`). Cero colores propios en QML; ningún nombre ni logotipo dentro de la ventana.
+- **Nada se mueve mientras se escribe** (decisiones §1.31): ninguna animación ni aviso roba el foco del editor, y
+  compilar no abre ni cierra paneles. El panel inferior es `PanelTrabajo` (tres grupos; `ventana.mostrarPanel("hoja")`).
+  Todo control sin texto declara `Accessible.name` y ningún atajo vive fuera del menú (`tests/test_modernizacion.py`).
 - **Corre con el Python del sistema** (`/usr/bin/python3`: `main.py`, `install.sh`, el `.desktop`, `suite.yml`): su Qt
   es el que trae Kirigami. El PySide6 de Anaconda no sirve; nada de QtWidgets en el studio.
 
@@ -73,6 +76,10 @@ Un cambio en la detección de errores se prueba en los tres modos (normal, `-s`,
 - **Fuera de `~/Documents` (un worktree) la CLI no encuentra `core/`** subiendo carpetas: exporta `CORE_DIR`
   (`tests/conftest.py` lo toma de `gui_comun.rutas`). `capturar.py` fija además `PYTHONPATH` al `gui_comun` que lo
   lanzó: con `HOME` temporal no se ve el `pip install --user`, y subir carpetas desde un worktree encontraría otro.
+- **`tests/run.sh` pide `pytest` en el `python3` del `PATH`** (el del sistema no lo trae): anteponer
+  `PATH="$HOME/Documents/datafw/.venv/bin:$PATH"`. `tests/run.sh <archivo>` corre TODO (suma el argumento): un
+  subconjunto se pide con `-k`.
+- **`capturar.py` lleva su `TEXMFVAR`**: con `HOME` temporal, LuaTeX rehace su base de fuentes en cada corrida (40 s).
 - **Una `TabBar` vacía rompe el estilo de KDE** (`'height' of null`): la de los archivos es `PestanasArchivos` de gui-comun (4.2), con su `Loader`.
 - **SyncTeX de los marcos**: `escritura` deja auxiliares en `<proyecto>/.build/` y, desde el 2026-11-08, copia el
   `.synctex.gz` junto al PDF (TeXstudio y Okular lo buscan ahí); `docencia` pasa `-synctex=1` desde el mismo día.

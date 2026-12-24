@@ -180,6 +180,35 @@ etiqueta en todo el proyecto, búsqueda en el proyecto, comprobación sin compil
 
 Quedan fuera el plegado y el multicursor (§1.12), elegir pdfLaTeX o XeLaTeX (regla 6), la IA y los sinónimos.
 
+### §1.31 La modernización: quietud, tres grupos abajo y el estado dicho tres veces (2026-12-24)
+
+Sesión del programa `meta/programa/08-mantenimiento/modernizacion-escritorio-2026-12-24` (su `decisiones.md` cita la
+regla R… de cada una). La personalidad de la ventana: un banco de trabajo de escritura, quieto, con la fuente y el PDF
+lado a lado y errores que llevan a su línea.
+
+- **Nada se mueve mientras se escribe.** Compilar (F5, o al guardar) ya no abre el panel inferior: abrirlo encoge el
+  editor bajo el cursor. El resultado va en la cabecera y el primer problema en la franja bajo el editor; un fallo deja
+  elegida la hoja «Compilador», a un F4. Quien lo quiera como antes: Ajustes › Compilación › «Abrir el panel de problemas
+  si la compilación falla» (apagado por omisión). Ninguna animación nueva.
+- **El panel inferior son tres grupos** (`PanelTrabajo.qml`): Problemas (compilador · revisión · comprobación), Buscar
+  y Actividad (registro de LaTeX · cola · historial · salida · aplicación). Las nueve vistas son las mismas; se agrupan
+  por lo que el autor busca (qué arreglo, dónde está, qué pasó). No se usa `PanelInferior` de `gui-comun` porque fija
+  «Salida» y «Registro» como pestañas de primer nivel; pedido en «Para promover» del programa.
+- **El panel es de Escritura.** En Proyectos no se muestra (decía «Ningún proyecto abierto» en un tercio de la ventana);
+  F4 lo abre allí si se quiere ver la cola. Cada vista recuerda el suyo y se guarda el de Escritura.
+- **Ocho menús**: Matemáticas, Tablas y Bibliografía son submenús de LaTeX. Las órdenes, sus atajos y sus grupos en la
+  paleta no cambian.
+- **Ctrl+B es una acción** («Compilar (atajo alterno)»): la barra de menú es la única que registra atajos.
+- **El estado de un proyecto se dice tres veces** en su tarjeta: banda del color del nivel, icono con forma propia y
+  texto con su cuándo. Un contador en cero va en neutro: el color de alarma se reserva para cuando hay algo.
+- **Una ruta se corta por el principio** (`EtiquetaRuta.qml`): su final la distingue. Supera la elisión por el medio
+  del 2026-11-19.
+- **Sigue sobre `VentanaStudio`.** Pasar a `VentanaBase` no cambia lo que se ve y obliga a rehacer el `SplitView`, los
+  paneles recordados y la clave de ajustes `ventana-3`: riesgo sin ganancia para el autor. Lo único que la distribución
+  estorbaba (ocultar el panel por vista) se resolvió sin tocarla.
+- **El capturador guarda su caché de TeX** (`$XDG_CACHE_HOME/latex-studio/captura/texmf-var`): con la carpeta de inicio
+  temporal, luaotfload rehacía su base de fuentes en cada captura (38,9 s frente a 1,4 s).
+
 ## 2. Motor
 
 ### §1.16 Los datos del proyecto los declara su marco: la pestaña «Datos» (2026-11-17)
