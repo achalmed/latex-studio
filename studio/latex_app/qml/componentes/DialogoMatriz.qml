@@ -227,8 +227,16 @@ Kirigami.Dialog {
                                 text: "Sección: " + modelData.ref + (modelData.existe ? "" : " (no existe)")
                                 font: Kirigami.Theme.smallFont
                                 color: modelData.existe ? Kirigami.Theme.linkColor : Kirigami.Theme.negativeTextColor
+                                activeFocusOnTab: !!modelData.ruta
+                                Rectangle { visible: parent.activeFocus; anchors.bottom: parent.bottom; width: parent.width; height: 1; color: parent.color }   // el foco del teclado, a la vista
+                                Accessible.role: modelData.ruta ? Accessible.Link : Accessible.StaticText
+                                Accessible.name: text
+                                Accessible.onPressAction: if (modelData.ruta) dialogo.ir(modelData.ruta, modelData.linea)
+                                Keys.onReturnPressed: if (modelData.ruta) dialogo.ir(modelData.ruta, modelData.linea)
+                                Keys.onSpacePressed: if (modelData.ruta) dialogo.ir(modelData.ruta, modelData.linea)
                                 MouseArea {
                                     anchors.fill: parent
+                                    Accessible.ignored: true
                                     enabled: !!parent.modelData.ruta
                                     cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
                                     onClicked: dialogo.ir(parent.modelData.ruta, parent.modelData.linea)

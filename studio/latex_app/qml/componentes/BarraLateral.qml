@@ -145,6 +145,7 @@ QQC2.Control {
                         Layout.fillWidth: true
                         Layout.margins: Kirigami.Units.smallSpacing
                         placeholderText: "Filtrar la estructura"
+                        Accessible.name: placeholderText
                         onTextChanged: raiz.p.filtrarEstructura(text)
                     }
                     ListView {
@@ -232,6 +233,7 @@ QQC2.Control {
                         Layout.margins: Kirigami.Units.smallSpacing
                         placeholderText: pestanaCitas.modo === 0 ? "Filtrar " + raiz.p.nClaves + " entradas"
                                        : pestanaCitas.modo === 1 ? "Título, autor, año o clave" : "Filtrar las fichas"
+                        Accessible.name: pestanaCitas.modo === 0 ? "Filtrar las entradas del proyecto" : pestanaCitas.modo === 1 ? "Buscar en la biblioteca" : "Filtrar las fichas"
                         onTextChanged: {
                             if (pestanaCitas.modo === 0) raiz.p.filtrarBibliografia(text)
                             else if (pestanaCitas.modo === 1) pausaBusqueda.restart()
@@ -426,6 +428,7 @@ QQC2.Control {
                         Layout.margins: Kirigami.Units.smallSpacing
                         visible: pestanaDatos.d.disponible
                         placeholderText: "Filtrar " + pestanaDatos.d.elementos.length + " figuras, tablas y cifras"
+                        Accessible.name: "Filtrar las figuras, tablas y cifras"
                         onTextChanged: pestanaDatos.filtro = text
                     }
                     ListView {

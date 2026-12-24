@@ -124,25 +124,28 @@ Kirigami.Dialog {
                 id: nivel
                 visible: raiz.tipo === "seccion"
                 Kirigami.FormData.label: "Nivel:"
+                Accessible.name: "Nivel"
                 model: ["Capítulo", "Sección", "Subsección", "Subsubsección", "Párrafo"]
                 currentIndex: 1
             }
             RowLayout {
                 visible: raiz.tipo === "figura"
                 Kirigami.FormData.label: "Imagen:"
-                QQC2.TextField { id: ruta; Layout.fillWidth: true; placeholderText: "figures/mi-figura.pdf"; font.family: Kirigami.Theme.fixedWidthFont.family }
+                QQC2.TextField { id: ruta; Layout.fillWidth: true; Accessible.name: "Imagen"; placeholderText: "figures/mi-figura.pdf"; font.family: Kirigami.Theme.fixedWidthFont.family }
                 QQC2.Button { text: "Elegir…"; icon.name: "document-open"; onClicked: elegirImagen.abrir(raiz.carpeta) }
             }
             QQC2.TextField {
                 id: titulo
                 visible: raiz.tipo === "seccion" || raiz.tipo === "figura" || raiz.tipo === "tabla" || (raiz.tipo === "ecuacion" && numerada.checked)
                 Kirigami.FormData.label: raiz.tipo === "seccion" ? "Título:" : raiz.tipo === "ecuacion" ? "Nombre (para la etiqueta):" : "Título (\\caption):"
+                Accessible.name: Kirigami.FormData.label.replace(":", "")
                 Layout.fillWidth: true
             }
             QQC2.TextField {
                 id: etiqueta
                 visible: raiz.tipo !== "cita" && raiz.tipo !== "referencia" && raiz.tipo !== "lista" && (raiz.tipo !== "ecuacion" || numerada.checked)
                 Kirigami.FormData.label: "Etiqueta:"
+                Accessible.name: "Etiqueta"
                 Layout.fillWidth: true
                 placeholderText: raiz.etiquetaFinal({ seccion: nivel.currentIndex === 0 ? "cap" : "sec", figura: "fig", tabla: "tab", ecuacion: "eq" }[raiz.tipo] || "") || "se arma del título"
                 font.family: Kirigami.Theme.fixedWidthFont.family
@@ -150,15 +153,15 @@ Kirigami.Dialog {
             RowLayout {
                 visible: raiz.tipo === "figura"
                 Kirigami.FormData.label: "Ancho:"
-                QQC2.Slider { id: ancho; from: 30; to: 100; stepSize: 5; value: 80; Layout.fillWidth: true }
+                QQC2.Slider { id: ancho; Accessible.name: "Ancho, en porcentaje del texto"; from: 30; to: 100; stepSize: 5; value: 80; Layout.fillWidth: true }
                 QQC2.Label { text: ancho.value + " % del texto" }
             }
             RowLayout {
                 visible: raiz.tipo === "tabla"
                 Kirigami.FormData.label: "Tamaño:"
-                QQC2.SpinBox { id: filas; from: 1; to: 30; value: 3; onValueModified: raiz.hacerCeldas() }
+                QQC2.SpinBox { id: filas; Accessible.name: "Filas"; from: 1; to: 30; value: 3; onValueModified: raiz.hacerCeldas() }
                 QQC2.Label { text: "filas ×" }
-                QQC2.SpinBox { id: columnas; from: 1; to: 10; value: 3; onValueModified: raiz.hacerCeldas() }
+                QQC2.SpinBox { id: columnas; Accessible.name: "Columnas"; from: 1; to: 10; value: 3; onValueModified: raiz.hacerCeldas() }
                 QQC2.Label { text: "columnas" }
                 QQC2.CheckBox { id: encabezado; text: "La primera es el encabezado"; checked: true }
             }
@@ -166,6 +169,7 @@ Kirigami.Dialog {
                 id: pie
                 visible: raiz.tipo === "figura" || raiz.tipo === "tabla"
                 Kirigami.FormData.label: "Fuente:"
+                Accessible.name: "Fuente"
                 Layout.fillWidth: true
                 placeholderText: "INEI (2025), ENAHO 2024 (opcional)"
             }
@@ -173,23 +177,25 @@ Kirigami.Dialog {
                 id: posicion
                 visible: raiz.tipo === "figura" || raiz.tipo === "tabla"
                 Kirigami.FormData.label: "Ubicación:"
+                Accessible.name: "Ubicación"
                 textRole: "t"; valueRole: "v"
                 model: [{ t: "Donde quepa mejor (htbp)", v: "htbp" }, { t: "Aquí, si cabe (h)", v: "h" }, { t: "Arriba de la página (t)", v: "t" }, { t: "En su propia página (p)", v: "p" }]
             }
             RowLayout {
                 visible: raiz.tipo === "cita"
                 Kirigami.FormData.label: "Forma:"
-                QQC2.ComboBox { id: ordenCita; model: ["parencite", "textcite", "cite", "citep", "citet", "autocite"] }
-                QQC2.TextField { id: pagina; placeholderText: "página (p. 12)"; Layout.fillWidth: true }
+                QQC2.ComboBox { id: ordenCita; Accessible.name: "Forma de la cita"; model: ["parencite", "textcite", "cite", "citep", "citet", "autocite"] }
+                QQC2.TextField { id: pagina; Accessible.name: "Página"; placeholderText: "página (p. 12)"; Layout.fillWidth: true }
             }
             QQC2.ComboBox {
                 id: ordenRef
                 visible: raiz.tipo === "referencia"
                 Kirigami.FormData.label: "Forma:"
+                Accessible.name: "Forma de la referencia"
                 model: ["ref", "autoref", "cref", "eqref", "pageref", "nameref"]
             }
-            QQC2.Switch { id: numerada; visible: raiz.tipo === "ecuacion"; Kirigami.FormData.label: "Numerada:"; checked: true }
-            QQC2.Switch { id: numerada2; visible: raiz.tipo === "lista"; Kirigami.FormData.label: "Numerada:"; checked: false }
+            QQC2.Switch { id: numerada; visible: raiz.tipo === "ecuacion"; Kirigami.FormData.label: "Numerada:"; Accessible.name: "Ecuación numerada"; checked: true }
+            QQC2.Switch { id: numerada2; visible: raiz.tipo === "lista"; Kirigami.FormData.label: "Numerada:"; Accessible.name: "Lista numerada"; checked: false }
         }
 
         // la rejilla de la tabla
@@ -219,6 +225,7 @@ Kirigami.Dialog {
         QQC2.TextArea {
             id: ecuacion
             visible: raiz.tipo === "ecuacion"
+            Accessible.name: "Ecuación, en LaTeX"
             Layout.fillWidth: true
             Layout.preferredHeight: Kirigami.Units.gridUnit * 4
             placeholderText: "y_i = \\beta_0 + \\beta_1 x_i + \\varepsilon_i"
@@ -227,6 +234,7 @@ Kirigami.Dialog {
         QQC2.TextArea {
             id: items
             visible: raiz.tipo === "lista"
+            Accessible.name: "Elementos de la lista, uno por línea"
             Layout.fillWidth: true
             Layout.preferredHeight: Kirigami.Units.gridUnit * 6
             placeholderText: "Un elemento por línea"
@@ -239,6 +247,7 @@ Kirigami.Dialog {
             Kirigami.SearchField {
                 id: buscar
                 Layout.fillWidth: true
+                Accessible.name: raiz.tipo === "cita" ? "Buscar una fuente del proyecto" : "Buscar una etiqueta del proyecto"
                 placeholderText: raiz.tipo === "cita" ? "Autor, año, título o clave" : "Etiqueta (fig:, tab:, sec:, eq:…)"
                 onTextChanged: raiz.filtrar()
             }

@@ -198,7 +198,7 @@ QQC2.SplitView {
                 QQC2.Label { text: franja.c.nProblemas > 1 ? "1 de " + franja.c.nProblemas : ""; font: Kirigami.Theme.smallFont; color: Kirigami.Theme.disabledTextColor }
                 QQC2.Button { text: "Ir a la línea"; visible: (franja.primero.linea || 0) > 0; onClicked: franja.c.elegir(0); QQC2.ToolTip.text: (franja.primero.relativa || "") + ":" + (franja.primero.linea || ""); QQC2.ToolTip.visible: hovered && QQC2.ToolTip.text !== ""; QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay }
                 QQC2.Button { text: "Siguiente"; visible: franja.c.nProblemas > 1; onClicked: franja.c.siguiente(); QQC2.ToolTip.text: "F8"; QQC2.ToolTip.visible: hovered && QQC2.ToolTip.text !== ""; QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay }
-                QQC2.Button { text: "Ver todos"; onClicked: ventana.mostrarPanel(0); QQC2.ToolTip.text: "El panel de problemas, con la causa y el registro (F4)"; QQC2.ToolTip.visible: hovered && QQC2.ToolTip.text !== ""; QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay }
+                QQC2.Button { text: "Ver todos"; onClicked: ventana.mostrarPanel("compilador"); QQC2.ToolTip.text: "El panel de problemas, con la causa y el registro (F4)"; QQC2.ToolTip.visible: hovered && QQC2.ToolTip.text !== ""; QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay }
             }
         }
 
@@ -239,13 +239,7 @@ QQC2.SplitView {
                     QQC2.ToolTip.visible: hovered
                     QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
                 }
-                QQC2.Label {
-                    Layout.fillWidth: true
-                    text: raiz.editorActual ? raiz.editorActual.ruta : ""
-                    elide: Text.ElideMiddle
-                    font: Kirigami.Theme.smallFont
-                    color: Kirigami.Theme.disabledTextColor
-                }
+                EtiquetaRuta { Layout.fillWidth: true; ruta: raiz.editorActual ? raiz.editorActual.ruta : "" }
                 QQC2.Label {
                     text: raiz.editorActual ? (raiz.editorActual.definicion || "texto") + (raiz.editorActual.soloLectura ? " · solo lectura" : "") : ""
                     font: Kirigami.Theme.smallFont

@@ -9,14 +9,11 @@ import GuiComun
 ColumnLayout {
     readonly property var c: studio.compilacion
     spacing: 0
-    QQC2.Label {
+    EtiquetaRuta {
         visible: c.origenRegistro !== ""
         Layout.fillWidth: true
         Layout.margins: Kirigami.Units.smallSpacing
-        text: c.origenRegistro
-        elide: Text.ElideMiddle
-        font: Kirigami.Theme.smallFont
-        color: Kirigami.Theme.disabledTextColor
+        ruta: c.origenRegistro
     }
     VistaTexto {
         Layout.fillWidth: true

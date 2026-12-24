@@ -163,9 +163,9 @@ Kirigami.Dialog {
                         onClicked: { dialogo.n.elegirMarco(index); dialogo.tipo = ""; dialogo.variante = "" }
                         contentItem: RowLayout {
                             spacing: Kirigami.Units.largeSpacing
-                            QQC2.RadioButton { checked: dialogo.n.marco === index; focusPolicy: Qt.NoFocus; onClicked: parent.parent.clicked() }
+                            QQC2.RadioButton { checked: dialogo.n.marco === index; focusPolicy: Qt.NoFocus; Accessible.ignored: true; onClicked: parent.parent.clicked() }
                             QQC2.Label { text: modelData.nombre; font.weight: Font.Medium }
-                            QQC2.Label { Layout.fillWidth: true; text: modelData.carpeta; elide: Text.ElideMiddle; font: Kirigami.Theme.smallFont; color: Kirigami.Theme.disabledTextColor }
+                            QQC2.Label { Layout.fillWidth: true; text: modelData.carpeta; elide: Text.ElideLeft; font: Kirigami.Theme.smallFont; color: Kirigami.Theme.disabledTextColor }
                         }
                     }
                 }
@@ -253,7 +253,7 @@ Kirigami.Dialog {
                         Accessible.name: modelData.nombre
                         contentItem: RowLayout {
                             spacing: Kirigami.Units.largeSpacing
-                            QQC2.RadioButton { checked: opcion.elegida; focusPolicy: Qt.NoFocus; onClicked: opcion.clicked() }
+                            QQC2.RadioButton { checked: opcion.elegida; focusPolicy: Qt.NoFocus; Accessible.ignored: true; onClicked: opcion.clicked() }
                             QQC2.Label { text: opcion.modelData.nombre; Layout.preferredWidth: Kirigami.Units.gridUnit * 11; elide: Text.ElideRight }
                             QQC2.Label { Layout.fillWidth: true; text: opcion.modelData.descripcion || ""; elide: Text.ElideRight; color: Kirigami.Theme.disabledTextColor }
                         }
@@ -351,7 +351,7 @@ Kirigami.Dialog {
                         Layout.fillWidth: true
                         text: dialogo.revisada ? dialogo.revision.destino : ""
                         font.family: Kirigami.Theme.fixedWidthFont.family
-                        elide: Text.ElideMiddle
+                        elide: Text.ElideLeft
                         QQC2.ToolTip.text: text
                         QQC2.ToolTip.visible: zonaDestino.hovered
                         HoverHandler { id: zonaDestino }
@@ -378,7 +378,7 @@ Kirigami.Dialog {
                         required property string modelData
                         width: archivos.width
                         text: modelData
-                        elide: Text.ElideMiddle
+                        elide: Text.ElideLeft
                         font.family: Kirigami.Theme.fixedWidthFont.family
                         font.pointSize: Kirigami.Theme.smallFont.pointSize
                         font.weight: dialogo.revisada && String(dialogo.revision.principal).endsWith("/" + modelData) ? Font.DemiBold : Font.Normal

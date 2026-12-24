@@ -139,6 +139,7 @@ Kirigami.Dialog {
             Kirigami.SearchField {
                 id: buscaLibro
                 Layout.fillWidth: true
+                Accessible.name: "Buscar el libro en la biblioteca"
                 visible: dialogo.nueva && dialogo.def.libro
                 placeholderText: dialogo.libro ? "Buscar otro libro" : "Buscar el libro en la biblioteca"
                 onTextChanged: pausa.restart()
@@ -175,20 +176,21 @@ Kirigami.Dialog {
                 columns: 2
                 columnSpacing: Kirigami.Units.largeSpacing
                 QQC2.Label { text: "Página o lugar"; visible: dialogo.def.pagina }
-                QQC2.TextField { id: pagina; Layout.fillWidth: true; visible: dialogo.def.pagina; placeholderText: "12 · art. 5 · 3.2"; onTextChanged: dialogo.revision = null }
+                QQC2.TextField { id: pagina; Layout.fillWidth: true; Accessible.name: "Página o lugar"; visible: dialogo.def.pagina; placeholderText: "12 · art. 5 · 3.2"; onTextChanged: dialogo.revision = null }
                 QQC2.Label { text: "Categoría"; visible: dialogo.def.categoria }
                 QQC2.ComboBox {
                     id: categoria
                     Layout.fillWidth: true
+                    Accessible.name: "Categoría"
                     visible: dialogo.def.categoria
                     model: (dialogo.b.formulario && dialogo.b.formulario.categorias) || []
                     onModelChanged: currentIndex = Math.max(0, model.indexOf(dialogo.categoriaPedida))
                     onActivated: { dialogo.categoriaPedida = currentText; dialogo.revision = null }
                 }
                 QQC2.Label { text: "Tema"; visible: dialogo.nueva }
-                QQC2.TextField { id: tema; Layout.fillWidth: true; visible: dialogo.nueva; placeholderText: "dos a cuatro palabras (si no, sale de la cita)" }
+                QQC2.TextField { id: tema; Layout.fillWidth: true; Accessible.name: "Tema"; visible: dialogo.nueva; placeholderText: "dos a cuatro palabras (si no, sale de la cita)" }
                 QQC2.Label { text: "Uso" }
-                QQC2.TextField { id: uso; Layout.fillWidth: true; placeholderText: "la parte del escrito que respalda" }
+                QQC2.TextField { id: uso; Layout.fillWidth: true; Accessible.name: "Uso"; placeholderText: "la parte del escrito que respalda" }
             }
 
             Repeater {
@@ -244,7 +246,7 @@ Kirigami.Dialog {
                         Layout.fillWidth: true
                         text: dialogo.revisada ? dialogo.revision.archivo : ""
                         font.family: Kirigami.Theme.fixedWidthFont.family
-                        elide: Text.ElideMiddle
+                        elide: Text.ElideLeft
                     }
                 }
                 QQC2.Label {

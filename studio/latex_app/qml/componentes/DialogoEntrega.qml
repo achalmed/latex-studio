@@ -440,7 +440,14 @@ Kirigami.Dialog {
                                 text: fila.desplegado ? "Ver menos" : "Ver los " + fila.c.hallazgos.length
                                 font: Kirigami.Theme.smallFont
                                 color: Kirigami.Theme.linkColor
-                                MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: fila.desplegado = !fila.desplegado }
+                                activeFocusOnTab: true
+                                Rectangle { visible: parent.activeFocus; anchors.bottom: parent.bottom; width: parent.width; height: 1; color: parent.color }   // el foco del teclado, a la vista
+                                Accessible.role: Accessible.Link
+                                Accessible.name: text
+                                Accessible.onPressAction: fila.desplegado = !fila.desplegado
+                                Keys.onReturnPressed: fila.desplegado = !fila.desplegado
+                                Keys.onSpacePressed: fila.desplegado = !fila.desplegado
+                                MouseArea { anchors.fill: parent; Accessible.ignored: true; cursorShape: Qt.PointingHandCursor; onClicked: fila.desplegado = !fila.desplegado }
                             }
                         }
                     }
