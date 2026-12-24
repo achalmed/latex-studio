@@ -57,6 +57,45 @@ def arbol_de_muestra(documentos: Path) -> None:
         (base / "curso.yml").write_text(f"version: 1\ntitulo: {titulo}\n")
 
 
+def cache_de_tex() -> Path:
+    """La caché de LuaTeX del capturador (su `TEXMFVAR`), persistente y fuera de la del autor.
+
+    Con la carpeta de inicio temporal, `TEXMFVAR` cae dentro de ella y luaotfload reconstruye su base de nombres de
+    fuentes en CADA captura: unos 40 s antes de componer la primera página (medido: 38,9 s frente a 1,4 s). Era el
+    «cuelgue» del capturador en lote. Se construye una vez aquí y las demás capturas la leen."""
+    return Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "latex-studio" / "captura" / "texmf-var"
+
+
+def entorno(carpeta: Path, esquema: str | None = None, *, arbol: bool = False) -> dict[str, str]:
+    """El entorno de la segunda pasada: el común de la familia (`entorno_de_captura`: aislado, sin pantalla, con los
+    iconos y el esquema pedido) más la carpeta de inicio temporal, la muestra copiada como carpeta de trabajo y la caché
+    de LuaTeX del capturador."""
+    from latex_app import aplicacion  # noqa: F401  (localiza gui_comun)
+    import gui_comun
+    from gui_comun import rutas
+    from gui_comun.galeria.captura import entorno_de_captura
+    casa = carpeta / "home" / "autor"
+    casa.mkdir(parents=True, exist_ok=True)
+    env = entorno_de_captura(carpeta / "xdg", esquema=esquema)
+    trabajo = casa / "Documentos" / "escritura"
+    shutil.copytree(MUESTRA, trabajo)
+    (casa / "Documentos" / "despacho").mkdir(parents=True)              # vacía: nunca la del autor
+    if arbol:
+        arbol_de_muestra(casa / "Documentos")
+    tex = cache_de_tex()
+    tex.mkdir(parents=True, exist_ok=True)
+    env.update(HOME=str(casa), XDG_CACHE_HOME=str(casa / ".cache"), TEXMFVAR=str(tex),
+               WRITING_DIR=str(trabajo), DESPACHO_DIR=str(casa / "Documentos" / "despacho"),
+               LATEX_STUDIO_DOCUMENTOS=str(casa / "Documentos"),
+               LATEX_STUDIO_CAPTURA=str(trabajo))
+    # el mismo gui_comun que esta pasada: con HOME temporal no se ve el `pip install --user`, y subir carpetas
+    # desde un worktree encontraría otro
+    env["PYTHONPATH"] = os.pathsep.join(x for x in (str(Path(gui_comun.__file__).resolve().parents[1]), os.environ.get("PYTHONPATH", "")) if x)
+    if rutas.CORE_DIR is not None:
+        env.setdefault("CORE_DIR", str(rutas.CORE_DIR))                 # la CLI fuera del espacio de trabajo (un worktree)
+    return env
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Captura de LaTeX Studio sobre los proyectos de muestra del repo")
     parser.add_argument("salida")
@@ -68,7 +107,10 @@ def main() -> int:
     parser.add_argument("--abrir", default="", help="más archivos abiertos en pestañas, separados por comas (relativos a la carpeta del proyecto)")
     parser.add_argument("--cerrar-modificado", action="store_true",
                         help="cambia el texto del archivo abierto (sin guardarlo) y pide cerrarlo: «Cambios sin guardar»")
-    parser.add_argument("--panel", type=int, default=0, help="pestaña del panel inferior (0 Problemas · 1 Registro · 2 Cola); −1 lo cierra")
+    parser.add_argument("--panel", default=None,
+                        help="la hoja del panel inferior: compilador · revision · comprobacion · buscar · latex · cola · historial · salida · "
+                             "aplicacion (o un grupo: problemas · actividad); «no» lo cierra. Sin decirlo: abierto en «compilador» en "
+                             "Escritura y cerrado en Proyectos, como arranca la ventana")
     parser.add_argument("--sin-compilar", action="store_true")
     parser.add_argument("--synctex", action="store_true", help="marca en el PDF la línea del editor (SyncTeX)")
     parser.add_argument("--paleta", default=None, help="abre la paleta de órdenes con este texto")
@@ -101,45 +143,15 @@ def main() -> int:
                         help="dispara una acción por su nombre (latex.previa) o pide algo a la ventana con sus datos (buscar_proyecto={}); se repite")
     parser.add_argument("--buscar", default="", help="busca este texto en todo el proyecto")
     parser.add_argument("--espera", type=int, default=3500, help="milisegundos antes de capturar")
+    parser.add_argument("--limite", type=int, default=240,
+                        help="segundos que se espera, como mucho, a que acabe la cola de compilación; pasado el plazo se captura lo que haya y se sale con 3")
     parser.add_argument("--ancho", type=int, default=1440)
     parser.add_argument("--alto", type=int, default=900)
     args = parser.parse_args()
 
     if "LATEX_STUDIO_CAPTURA" not in os.environ:      # primera pasada: el entorno temporal, la muestra y relanzar
-        from latex_app import aplicacion  # noqa: F401  (localiza gui_comun)
-        from gui_comun import rutas
-        from gui_comun.galeria.esquema import entorno_con_esquema
         carpeta = Path(tempfile.mkdtemp(prefix="latex-studio-"))
-        casa = carpeta / "home" / "autor"
-        (casa / ".config").mkdir(parents=True, exist_ok=True)
-        config_usuario = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
-        for nombre in ("kdeglobals", "kcminputrc", "Kvantum"):      # el aspecto del usuario, copiado; sus preferencias no
-            origen = config_usuario / nombre
-            if origen.is_dir():
-                shutil.copytree(origen, casa / ".config" / nombre, dirs_exist_ok=True)
-            elif origen.is_file():
-                shutil.copy2(origen, casa / ".config" / nombre)
-        if args.esquema:
-            env = entorno_con_esquema(Path(args.esquema).expanduser(), casa / ".config")
-        else:
-            env = dict(os.environ, XDG_CONFIG_HOME=str(casa / ".config"))
-        trabajo = casa / "Documentos" / "escritura"
-        shutil.copytree(MUESTRA, trabajo)
-        (casa / "Documentos" / "despacho").mkdir(parents=True)              # vacía: nunca la del autor
-        if args.arbol:
-            arbol_de_muestra(casa / "Documentos")
-        datos = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local" / "share")
-        env.update(HOME=str(casa), XDG_CACHE_HOME=str(casa / ".cache"), XDG_DATA_HOME=str(datos),
-                   WRITING_DIR=str(trabajo), DESPACHO_DIR=str(casa / "Documentos" / "despacho"),
-                   LATEX_STUDIO_DOCUMENTOS=str(casa / "Documentos"),
-                   LATEX_STUDIO_CAPTURA=str(trabajo))
-        # el mismo gui_comun que esta pasada: con HOME temporal no se ve el `pip install --user`, y subir carpetas
-        # desde un worktree encontraría otro
-        import gui_comun
-        env["PYTHONPATH"] = os.pathsep.join(x for x in (str(Path(gui_comun.__file__).resolve().parents[1]), os.environ.get("PYTHONPATH", "")) if x)
-        if rutas.CORE_DIR is not None:
-            env.setdefault("CORE_DIR", str(rutas.CORE_DIR))                 # la CLI fuera del espacio de trabajo (un worktree)
-        env.setdefault("QT_QPA_PLATFORMTHEME", "kde")
+        env = entorno(carpeta, args.esquema, arbol=args.arbol)
         orden = [sys.executable, str(AQUI / "capturar.py")] + [a for a in sys.argv[1:] if not a.startswith("--esquema") and a != args.esquema]
         codigo = subprocess.run(orden, env=env).returncode
         shutil.rmtree(carpeta, ignore_errors=True)
@@ -163,9 +175,18 @@ def main() -> int:
     raiz.setProperty("height", args.alto)
     principal = str((trabajo / args.proyecto).resolve())
 
+    import time
+    limite = time.monotonic() + args.limite
+    vencido = []
+
     def esperar(despues, ms=200):
         def comprobar():
-            if tareas.activa or compilacion.enCurso or compilacion.enCola:
+            ocupado = tareas.activa or compilacion.enCurso or compilacion.enCola
+            if ocupado and time.monotonic() > limite:       # nunca se queda esperando sin fin a un compilador
+                print(f"capturar.py: la cola no acabó en {args.limite} s; se captura lo que hay", file=sys.stderr)
+                vencido.append(True)
+                ocupado = False
+            if ocupado:
                 QTimer.singleShot(ms, comprobar)
             else:
                 QTimer.singleShot(ms, despues)
@@ -209,9 +230,10 @@ def main() -> int:
         else:
             fila = proyectos.filaDe(principal)
             QTimer.singleShot(200, lambda: interfaz.pedir.emit("seleccionar_proyecto", {"fila": fila}))
-        raiz.setProperty("mostrarInferior", args.panel >= 0)
-        if args.panel >= 0:
-            QTimer.singleShot(400, lambda: raiz.property("inferior").mostrarExtra(args.panel) if raiz.property("inferior") else None)
+        panel = args.panel if args.panel is not None else ("compilador" if args.vista == "escritura" else "no")
+        raiz.setProperty("mostrarInferior", panel != "no")
+        if panel != "no":
+            QTimer.singleShot(400, lambda: raiz.property("inferior").mostrar(panel) if raiz.property("inferior") else None)
         if args.configurar:
             QTimer.singleShot(900, lambda: interfaz.pedir.emit("configurar_documento", {"ruta": principal}))
             if args.modulo:
@@ -315,7 +337,7 @@ def main() -> int:
     visor.apagar()
     app.cerrar()
     print("CAPTURA", args.salida)
-    return codigo
+    return 3 if vencido else codigo
 
 
 if __name__ == "__main__":
