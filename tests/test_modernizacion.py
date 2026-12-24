@@ -243,12 +243,29 @@ def de_vuelta():
     i.fijarVista("escritura")
 def otra_vez():
     r["panel_otra_vez"] = raiz.property("mostrarInferior")
+def compila_lo_escrito():                 # F5 con cambios sin guardar: guarda antes y compila lo que se ve (§1.33)
+    from PySide6.QtQml import QQmlEngine, QQmlExpression
+    from pathlib import Path
+    QQmlExpression(QQmlEngine.contextForObject(raiz), raiz, "espacio.editorActual.area.insert(0, '% cambio de prueba\\n')").evaluate()
+    editor = piezas["editor"]
+    abierto = editor.actual
+    lanzadas = []
+    c.lanzar = lambda ruta, que: lanzadas.append(que) or True        # sin correr LuaLaTeX: aquí se prueba el guardado
+    antes = [editor.hayModificados, Path(abierto).read_text(encoding="utf-8").startswith("% cambio de prueba")]
+    ok = c.compilar()
+    r["compila_lo_escrito"] = [antes, ok, list(lanzadas), editor.hayModificados,
+                               Path(abierto).read_text(encoding="utf-8").startswith("% cambio de prueba")]
+    piezas["ajustes"].guardarAlCompilar = False                      # apagado: compila lo del disco, como antes
+    QQmlExpression(QQmlEngine.contextForObject(raiz), raiz, "espacio.editorActual.area.insert(0, '% otro\\n')").evaluate()
+    c.compilar()
+    r["sin_guardar_al_compilar"] = [editor.hayModificados, Path(abierto).read_text(encoding="utf-8").startswith("% otro"), lanzadas]
 
 paso(300, en_proyectos, lambda: len(tarjetas()) == p.total)
 paso(100, teclado, lambda: bool(r["rejilla"].property("activeFocus")))
 paso(100, abrir)
 paso(300, en_escritura, lambda: i.vista == "escritura" and piezas["editor"].abiertos.filas > 0)
 paso(400, contadores); paso(200, de_vuelta); paso(200, otra_vez)
+paso(200, compila_lo_escrito)
 correr()
 app.app.exec(); app.cerrar()
 r["errores"] = errores
@@ -296,6 +313,9 @@ def test_la_ventana_modernizada(tmp_path):
     assert d["selectores"]["hojasInferior"] == ["Compilador", "Revisión", "Comprobación"]
     # cada vista recuerda su panel: abierto en Escritura, se oculta al volver a Proyectos y reaparece al regresar
     assert d["panel_de_vuelta"] is False and d["panel_otra_vez"] is True
+    # compilar guarda antes lo que hay en el editor y compila eso; apagado en Ajustes, compila lo del disco
+    assert d["compila_lo_escrito"] == [[True, False], True, ["compilar"], False, True]
+    assert d["sin_guardar_al_compilar"] == [True, False, ["compilar", "compilar"]]
 
     # los contadores en cero, en neutro: «Errores 0» y «Avisos 0» con el mismo color tenue que «Tipografía 0»
     c = d["contadores"]

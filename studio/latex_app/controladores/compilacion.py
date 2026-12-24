@@ -58,6 +58,7 @@ class Compilacion(QObject):
         self._mostrar = {"error": True, "aviso": True, "tipografia": False}
         self._problemas_filtrados.aceptar_con(self._acepta)
         self._cola = ModeloLista(ROLES_COLA, parent=self)
+        self.antes = None                                  # lo que se hace antes de compilar el abierto (guardar)
         self._pendientes: list[tuple[str, str]] = []       # (principal, qué)
         self._lote = {"total": 0, "ok": 0, "fallos": []}    # la cola en curso: un solo aviso al terminar
         self._pasos: list = []
@@ -99,17 +100,24 @@ class Compilacion(QObject):
     @Slot(result=bool)
     def compilar(self) -> bool:
         """F5 / Ctrl+B: el proyecto abierto con su compilador."""
-        return self.lanzar(self.proyectos.principal, "compilar")
+        return self._del_abierto("compilar")
+
+    def _del_abierto(self, que: str) -> bool:
+        """Compila el proyecto abierto; antes, `antes()` guarda lo que hay en el editor (lo pone `aplicacion.py`)."""
+        if self.antes is not None and self.proyectos.principal and not self.antes():
+            self.aviso.emit("No se compiló: hay cambios sin guardar.", "aviso")
+            return False
+        return self.lanzar(self.proyectos.principal, que)
 
     @Slot(result=bool)
     def reconstruir(self) -> bool:
         """F6: limpia los auxiliares y compila de nuevo (Biber incluido)."""
-        return self.lanzar(self.proyectos.principal, "reconstruir")
+        return self._del_abierto("reconstruir")
 
     @Slot(result=bool)
     def borrador(self) -> bool:
         """Comprueba que compila sin producir PDF (`main.sh --draft`; solo con script_compilar_latex)."""
-        return self.lanzar(self.proyectos.principal, "borrador")
+        return self._del_abierto("borrador")
 
     @Slot(result=bool)
     def simular(self) -> bool:

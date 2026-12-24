@@ -24,8 +24,8 @@ studios) y el compilador del `.tex` suelto (`script_compilar_latex/`, alias `com
   (decisión §1.2), latexmk si tiene `latexmkrc`, o `main.sh -k` con el motor que declare o LuaLaTeX + Biber; la ventana
   no elige otro motor ni ofrece pdfLaTeX o XeLaTeX a quien no los declare (regla 6; `tests/test_studio.py` lo vigila).
   Una opción nueva de `main.sh` entra primero en la CLI.
-- **Nunca se escriben fuentes**: compilar no las toca y el editor escribe solo con Ctrl+S (`Editor.guardar`), sin pisar
-  un cambio externo sin confirmación. Limpiar muestra la lista y confirma. «Configurar el documento» (Ctrl+Alt+D,
+- **Las fuentes solo las escribe `Editor.guardar`**: con Ctrl+S y, antes de compilar el proyecto abierto, con lo que
+  hay en el editor (decisiones §1.33; se apaga en Ajustes), sin pisar un cambio externo sin confirmación. Limpiar muestra la lista y confirma. «Configurar el documento» (Ctrl+Alt+D,
   `studio/latex_app/configuracion.py`) toca solo el preámbulo y escribe tras mostrar la diferencia, sin pisar cambios
   sin guardar; citar, fichar y crear un documento nuevo los declara el marco y van tras confirmar (§1.18 a §1.20).
 - **TeXstudio compila con la misma receta** (`studio/compilar.py`, sin Qt; decisiones §1.15). Su `texstudio.ini` lo toca

@@ -174,6 +174,10 @@ class Ajustes(QObject):
                                  lambda self, v: (self._s.setValue("editor/compilar_al_guardar", bool(v)), self.cambiado.emit()), notify=cambiado)
     # Abrir el panel inferior cuando una compilación falla: apagado por omisión (encoge el editor mientras se escribe;
     # la franja bajo el editor ya dice el primer problema)
+    # Compilar guarda antes lo que hay en el editor (decisiones §1.33): sin esto, F5 compilaba lo del disco y el PDF
+    # salía igual que antes. Guarda por `Editor.guardar`, que no pisa un cambio externo sin confirmación.
+    guardarAlCompilar = Property(bool, lambda self: self._bool("editor/guardar_al_compilar", True),
+                                 lambda self, v: (self._s.setValue("editor/guardar_al_compilar", bool(v)), self.cambiado.emit()), notify=cambiado)
     abrirPanelAlFallar = Property(bool, lambda self: self._bool("editor/abrir_panel_al_fallar", False),
                                   lambda self, v: (self._s.setValue("editor/abrir_panel_al_fallar", bool(v)), self.cambiado.emit()), notify=cambiado)
     # La revisión ortográfica de KDE (Sonnet, en su idioma predeterminado): apagada por omisión en código LaTeX.

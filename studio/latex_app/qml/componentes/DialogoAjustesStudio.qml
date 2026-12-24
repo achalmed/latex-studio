@@ -57,6 +57,7 @@ DialogoAjustes {
         ColumnLayout {
             FormCard.FormHeader { title: "Compilación" }
             FormCard.FormCard {
+                FormCard.FormSwitchDelegate { text: "Guardar al compilar"; checked: dialogo.a.guardarAlCompilar; onToggled: dialogo.a.guardarAlCompilar = checked }
                 FormCard.FormSwitchDelegate { text: "Compilar al guardar"; checked: dialogo.a.compilarAlGuardar; onToggled: dialogo.a.compilarAlGuardar = checked }
                 FormCard.FormSwitchDelegate { text: "Abrir el panel de problemas al fallar"; checked: dialogo.a.abrirPanelAlFallar; onToggled: dialogo.a.abrirPanelAlFallar = checked }
                 FormCard.FormSwitchDelegate { text: "Doble clic en el PDF va a TeXstudio"; checked: dialogo.a.saltarATexstudio; onToggled: dialogo.a.saltarATexstudio = checked }

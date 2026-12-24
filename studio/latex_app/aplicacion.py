@@ -609,11 +609,27 @@ def construir(app: Aplicacion, cache: Path | None = None) -> dict:
     sincronizacion.fuentesCambiadas.connect(fuentes_de_fuera)
     sincronizacion.pdfCambiado.connect(pdf_de_fuera)
 
+    guardando = []                     # mientras «compilar» guarda, «compilar al guardar» no lanza otra
+
     def guardado(ruta: str):
         if proyectos.hayAbierto and ruta in proyectos.proyecto_abierto().fuentes():
             proyectos.releerEstructura()
-            if ajustes.compilarAlGuardar and not compilacion.enCurso:
+            if ajustes.compilarAlGuardar and not compilacion.enCurso and not guardando:
                 compilacion.compilar()
+
+    def antes_de_compilar() -> bool:
+        """Compilar guarda antes lo que hay en el editor (§1.33): el QML guarda por `Editor.guardar`, que no pisa un
+        cambio externo sin confirmación; si algo queda sin guardar, no se compila a medias."""
+        if not (ajustes.guardarAlCompilar and editor.hayModificados):
+            return True
+        guardando.append(True)
+        try:
+            interfaz.pedir.emit("guardar_todo", {})
+        finally:
+            guardando.clear()
+        return not editor.hayModificados
+
+    compilacion.antes = antes_de_compilar
 
     def configurado(ruta: str):
         if proyectos.hayAbierto and ruta == proyectos.principal:

@@ -233,6 +233,19 @@ interruptor de Ajustes, pistas que repetían el rótulo y avisos con instruccion
 Lo vigila `tests/test_modernizacion.py`: ningún texto del QML pasa de 90 caracteres ni una descripción de acción de 60,
 no quedan los giros retirados ni rayas largas en rótulos, y no hay `Qt.alpha` suelto.
 
+### §1.33 Compilar guarda antes lo que hay en el editor (2026-12-24)
+
+El autor editó un capítulo, pulsó «Compilar» y el PDF salió igual: la ventana compilaba el archivo del disco y lo
+escrito seguía sin guardar (el punto en la pestaña). La regla «compilar no toca las fuentes» protegía de que la
+ventana escribiera por su cuenta, pero aquí escribir es lo que se pide: nadie compila para ver el texto de antes.
+
+**Decisión**: F5, Ctrl+B, el botón «Compilar», «Reconstruir todo» y el borrador guardan primero los archivos abiertos
+con cambios, por el mismo camino que Ctrl+S (`Editor.guardar`): si un archivo cambió fuera, pregunta antes de pisarlo y
+no se compila a medias («No se compiló: hay cambios sin guardar»). Se apaga en Ajustes › Compilación › «Guardar al
+compilar» (`editor/guardar_al_compilar`, encendido por omisión); apagado, compila lo del disco como antes. Con
+«Compilar al guardar» encendido no se lanzan dos compilaciones. Compilar otro proyecto desde la página de proyectos o
+desde la cola no guarda nada. Lo vigila `tests/test_modernizacion.py` (`compila_lo_escrito`).
+
 ### §1.16 Los datos del proyecto los declara su marco: la pestaña «Datos» (2026-11-17)
 
 La vista Escritura suma una pestaña «Datos» junto a Archivos, Estructura y Bibliografía: las figuras, tablas y cifras
