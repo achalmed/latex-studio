@@ -321,6 +321,9 @@ Kirigami.Dialog {
                                     text: fila.c.nombre
                                     Layout.fillWidth: true
                                     onToggled: dialogo.e.marcar(fila.c.id, checked, nota.text)
+                                    QQC2.ToolTip.text: [(fila.c.porque || "").replace(/\.$/, ""), fila.c.fuente].filter(x => !!x).join(" · ")      // por qué · fuente
+                                    QQC2.ToolTip.visible: hovered && QQC2.ToolTip.text !== ""
+                                    QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
                                 }
                                 QQC2.Label {
                                     visible: !fila.manual
@@ -328,6 +331,10 @@ Kirigami.Dialog {
                                     text: fila.c.nombre
                                     font.weight: Font.Medium
                                     wrapMode: Text.WordWrap
+                                    QQC2.ToolTip.text: [(fila.c.porque || "").replace(/\.$/, ""), fila.c.fuente].filter(x => !!x).join(" · ")      // por qué · fuente
+                                    QQC2.ToolTip.visible: zonaNombre.hovered && QQC2.ToolTip.text !== ""
+                                    QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
+                                    HoverHandler { id: zonaNombre }
                                 }
                                 QQC2.Label {
                                     text: fila.c.detalle || ""
@@ -350,15 +357,6 @@ Kirigami.Dialog {
                                     text: fila.c.accion === "autoevaluar" ? "Autoevaluar…" : "Abrir la matriz…"
                                     onClicked: { dialogo.close(); if (fila.c.accion === "autoevaluar") dialogoRubrica.abrir(); else dialogoMatriz.abrir() }
                                 }
-                            }
-                            QQC2.Label {                               // por qué · fuente
-                                Layout.fillWidth: true
-                                Layout.leftMargin: Kirigami.Units.gridUnit
-                                visible: text !== ""
-                                text: [(fila.c.porque || "").replace(/\.$/, ""), fila.c.fuente].filter(x => !!x).join(" · ")
-                                wrapMode: Text.WordWrap
-                                font: Kirigami.Theme.smallFont
-                                color: Kirigami.Theme.disabledTextColor
                             }
                             QQC2.Label {                               // lo medido (C14.1)
                                 Layout.fillWidth: true

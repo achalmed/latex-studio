@@ -202,7 +202,7 @@ QQC2.SplitView {
                         QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
                         HoverHandler { id: zonaFranja }
                     }
-                    QQC2.Label { Layout.fillWidth: true; visible: !!franja.primero.accion; text: franja.primero.accion || ""; elide: Text.ElideRight; font: Kirigami.Theme.smallFont
+                    QQC2.Label { Layout.fillWidth: true; visible: !!franja.primero.accion; text: franja.primero.accion || ""; wrapMode: Text.WordWrap; maximumLineCount: 2; elide: Text.ElideRight; font: Kirigami.Theme.smallFont
                                  color: Kirigami.Theme.disabledTextColor }
                 }
                 QQC2.Label { text: franja.c.nProblemas > 1 ? "1 de " + franja.c.nProblemas : ""; font: Kirigami.Theme.smallFont; color: Kirigami.Theme.disabledTextColor }

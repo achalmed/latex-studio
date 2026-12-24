@@ -60,7 +60,7 @@ ColumnLayout {
         Layout.fillWidth: true
         Layout.margins: Kirigami.Units.smallSpacing
         visible: pestanaDatos.d.disponible
-        placeholderText: "Filtrar " + pestanaDatos.d.elementos.length + " figuras, tablas y cifras"
+        placeholderText: "Filtrar"
         Accessible.name: "Filtrar las figuras, tablas y cifras"
         onTextChanged: pestanaDatos.filtro = text
     }

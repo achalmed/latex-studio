@@ -65,10 +65,12 @@ QQC2.SplitView {
                     Layout.fillWidth: true
                     elide: Text.ElideRight
                     color: Kirigami.Theme.disabledTextColor
-                    text: raiz.p.enDeteccion ? "buscando proyectos…" : (raiz.p.modelo.filas + " de " + raiz.p.total
-                          + (raiz.p.recuento.errores ? " · " + raiz.p.recuento.errores + " con errores" : "")
-                          + (raiz.p.recuento.desactualizado ? " · " + raiz.p.recuento.desactualizado + " con el PDF anterior a las fuentes" : "")
-                          + (raiz.marcados.length > 1 ? " · " + raiz.marcados.length + " marcados" : ""))
+                    // solo lo que la barra de estado no dice ya: la cuenta, si hay filtro; los que fallan; los marcados
+                    text: raiz.p.enDeteccion ? "" : [
+                              raiz.p.modelo.filas !== raiz.p.total ? raiz.p.modelo.filas + " de " + raiz.p.total : "",
+                              raiz.p.recuento.errores ? raiz.p.recuento.errores + " con errores" : "",
+                              raiz.p.recuento.desactualizado ? raiz.p.recuento.desactualizado + " desactualizados" : "",
+                              raiz.marcados.length > 1 ? raiz.marcados.length + " marcados" : ""].filter(x => x !== "").join(" · ")
                 }
                 QQC2.ButtonGroup { id: grupoVista }
                 QQC2.ToolButton { text: "Tarjetas"; icon.name: "view-list-icons"; checkable: true; checked: !raiz.enLista; QQC2.ButtonGroup.group: grupoVista

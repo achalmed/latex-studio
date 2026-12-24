@@ -20,7 +20,7 @@ ColumnLayout {
     property int modo: 0                       // 0 del proyecto · 1 biblioteca · 2 fichas
     property string filtroFichas: ""
     spacing: 0
-    RowLayout {
+    Flow {                                     // se parte en dos filas si no cabe: en una sola ensanchaba la barra
         Layout.fillWidth: true
         Layout.margins: Kirigami.Units.smallSpacing
         visible: pestanaCitas.b.disponible
