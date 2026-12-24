@@ -56,12 +56,12 @@ compilar -e lualatex --biber ~/Documents/escritura/<carpeta>/nota   # alias de ~
 script_compilar_latex/tests/dry-run.sh                              # prueba de suite: --dry-run no escribe
 ```
 
-En la ventana (QML + Kirigami sobre `gui-comun` 2.x; `studio/README.md` tiene las vistas y los atajos): Ctrl+1
+En la ventana (QML + Kirigami sobre `gui-comun` 4.x; `studio/README.md` tiene las vistas y los atajos): Ctrl+1
 Proyectos, Ctrl+2 Escritura; F5 o Ctrl+B compila, F6 reconstruye, F8 va al siguiente problema, Ctrl+clic en el editor
 lleva al PDF y doble clic en el PDF vuelve al código. Corre con `/usr/bin/python3` (el Qt del sistema, que trae Kirigami).
 
 Junto a TeXstudio: `studio/compilar.py ARCHIVO.tex` compila cualquier documento con la receta de la ventana (su marco,
-latexmk o LuaLaTeX + Biber), y Herramientas › «Compilar desde TeXstudio con LaTeX Studio…» lo deja como el «Compilar»
+latexmk o LuaLaTeX + Biber), y Herramientas › «Configurar TeXstudio…» lo deja como el «Compilar»
 de TeXstudio (simula, respalda y se deshace; `studio/README.md` §Junto a TeXstudio).
 
 El manual (opciones, cómo se indica la ruta, qué borra la limpieza, problemas frecuentes) es

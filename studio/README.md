@@ -2,7 +2,7 @@
 tipo: readme
 estado: activo
 ---
-# studio/ — LaTeX Studio, el entorno de escritura científica (QML + Kirigami sobre gui-comun 2.x)
+# studio/ — LaTeX Studio, el entorno de escritura científica (QML + Kirigami sobre gui-comun 4.x)
 <!-- suite:inicio -->
 **Suite `latex_studio`** · objetivo *latex* · estado *activo* · python · interfaz gui
 
@@ -67,7 +67,7 @@ junto al editor (F7 lo oculta o lo muestra), recargado en cada compilación y co
 (barra, Ctrl+Alt+O) lo abre ahí una vez sin cambiar el ajuste. Okular no se puede incrustar (decisiones §1.15). La
 ventana arranca en la página de proyectos, con el último abierto marcado (Intro lo abre). Con Okular, Ctrl+clic en el editor (o Ctrl+Alt+J) lleva al punto del PDF;
 Ctrl+Alt+O lo trae al frente; Mayús+clic en Okular vuelve al código aquí una vez fijado su editor externo
-(Herramientas › «Volver del PDF al código desde Okular…»: `main.py --ir %f %l`; `latex_app/okular.py`, `instancia.py`).
+(Herramientas › «Configurar Okular…»: `main.py --ir %f %l`; `latex_app/okular.py`, `instancia.py`).
 
 **Versiones de un mismo documento.** Si el marco produce varias salidas de un `.tex` (docencia: examen, claves,
 solucionario o las tres), «Versión» bajo el proyecto abierto compila y muestra la elegida sin tocar el documento; la que
@@ -128,7 +128,7 @@ La lista completa, generada de las acciones: Ayuda › Atajos de teclado.
 | `latex_app/configuracion.py` | la configuración de un documento (sin Qt): busca el `latex-studio.yml` de su marco, lee los valores del preámbulo, calcula la diferencia y la escribe al confirmar (`../docs/configuracion-de-documentos.md`) |
 | `latex_app/compilador.py` | la orden de la CLI, la lectura del registro y `receta()`: los pasos de cada proyecto según su compilador (sin Qt) |
 | `latex_app/controladores/` | lo que QML ve: `ajustes`, `proyectos`, `editor`, `compilacion`, `escritura` (definición, usos, vista previa), `visor`, `historial` |
-| `latex_app/qml/` | `Main.qml` sobre `GuiComun.VentanaStudio` y los componentes propios (`componentes/`: `PaginaProyectos`, `BarraLateral`, `EspacioEscritura`, `PanelTrabajo` (el panel inferior), `EtiquetaRuta`, `RegistroCompilacion`, `Cola`, `HistorialCompilaciones`, `DialogoAjustesStudio`, `DialogoConfigurarDocumento`); el editor, la barra de búsqueda y la lista de problemas son de `gui-comun` 3.1 (`EditorTexto`, `BarraBuscarReemplazar`, `ListaErrores`, `gui_comun.editor.ControladorEditor`) y el visor PDF, de la 3.2 (`VistaPdf`, `gui_comun.visor_pdf.VisorPdf`, del que hereda `studio/latex_app/controladores/visor.py` para SyncTeX) |
+| `latex_app/qml/` | `Main.qml` sobre `GuiComun.VentanaStudio` y los componentes propios (`componentes/`: `PaginaProyectos`, `BarraLateral` (con `PestanaCitas` y `PestanaDatos`), `EspacioEscritura`, `PanelTrabajo` (el panel inferior), `EtiquetaRuta`, `RegistroCompilacion`, `Cola`, `HistorialCompilaciones`, `DialogoAjustesStudio`, `DialogoConfigurarDocumento`); el editor, la barra de búsqueda y la lista de problemas son de `gui-comun` 3.1 (`EditorTexto`, `BarraBuscarReemplazar`, `ListaErrores`, `gui_comun.editor.ControladorEditor`) y el visor PDF, de la 3.2 (`VistaPdf`, `gui_comun.visor_pdf.VisorPdf`, del que hereda `studio/latex_app/controladores/visor.py` para SyncTeX) |
 | `ejemplo/` | `proyectos/`: el árbol de muestra de las pruebas y las capturas (multiarchivo con Biber, BibTeX con comentario mágico, con error, con `latexmkrc`, un marco con compilador propio); los `.tex` sueltos de la ventana 2.0 |
 | `capturar.py` | las capturas de la documentación sobre la muestra compilada, con `HOME` y caché temporales (`--lateral N` elige la pestaña de la izquierda; `--insertar <tipo>` abre el diálogo de insertar; `--panel <hoja>` la del panel inferior; `--limite S` el plazo de la cola). Su caché de TeX es propia y persistente (`$XDG_CACHE_HOME/latex-studio/captura/`): la primera captura la construye, unos 40 s |
 

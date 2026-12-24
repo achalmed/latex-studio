@@ -211,6 +211,28 @@ lado a lado y errores que llevan a su línea.
 
 ## 2. Motor
 
+### §1.32 Menos texto en la ventana: la vista nombra, la ayuda explica (2026-12-24)
+
+El autor revisó la ventana modernizada y pidió menos letras: había párrafos de ayuda fijos, descripciones bajo cada
+interruptor de Ajustes, pistas que repetían el rótulo y avisos con instrucciones. Se decide:
+
+- **La vista nombra y no explica.** Un rótulo, un estado vacío de una línea, un botón con verbo. La explicación va al
+  manual (`studio/README.md`) o no va; la pista de un botón dice su atajo y poco más.
+- **Nada se dice dos veces.** La cabecera de Proyectos ya no repite la cuenta que dan la página y la barra de estado;
+  «Sin registro todavía» no lleva además «Compila (F5)…».
+- **Los avisos dicen qué pasó**, sin la instrucción de qué tecla pulsar ni adónde ir.
+- **Los diálogos de Okular y TeXstudio** se llaman «Configurar Okular» y «Configurar TeXstudio» en el menú, en Ajustes
+  y en su título (antes, tres frases distintas para lo mismo).
+- **El primer problema bajo el editor** ocupa hasta dos líneas y se lee entero al pasar el puntero: el mensaje del
+  compilador se cortaba.
+- **Los tonos salen de `Diseno`** (`capa`, `borde`, `fondoNivel`, `colorNivel`): ningún `Qt.alpha` en el QML del studio.
+- **El estado de una tarjeta se escribe con el color del texto**; el color del nivel queda en el icono y en la banda. Con
+  Lliphi Claro, el naranja y el verde de nivel dan 2,8:1 sobre el fondo y el rojo 4,3:1: sirven de señal, no de tinta.
+- **`BarraLateral.qml` se divide**: las pestañas Citas y Datos pasan a `PestanaCitas.qml` y `PestanaDatos.qml`.
+
+Lo vigila `tests/test_modernizacion.py`: ningún texto del QML pasa de 90 caracteres ni una descripción de acción de 60,
+no quedan los giros retirados ni rayas largas en rótulos, y no hay `Qt.alpha` suelto.
+
 ### §1.16 Los datos del proyecto los declara su marco: la pestaña «Datos» (2026-11-17)
 
 La vista Escritura suma una pestaña «Datos» junto a Archivos, Estructura y Bibliografía: las figuras, tablas y cifras

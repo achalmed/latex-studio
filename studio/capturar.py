@@ -118,7 +118,7 @@ def main() -> int:
     parser.add_argument("--modulo", type=int, default=0, help="la sección del diálogo de configuración que se muestra")
     parser.add_argument("--version", default="", help="elige esta versión del proyecto abierto (si su marco declara versiones)")
     parser.add_argument("--compilar-abierto", action="store_true", help="compila el proyecto abierto (tras elegir --version)")
-    parser.add_argument("--texstudio", action="store_true", help="abre «Compilar desde TeXstudio con LaTeX Studio…» (sobre el .ini del HOME temporal)")
+    parser.add_argument("--texstudio", action="store_true", help="abre «Configurar TeXstudio…» (sobre el .ini del HOME temporal)")
     parser.add_argument("--arbol", action="store_true",
                         help="añade expedientes de muestra (oficios, cartas, cursos) para ver las subcategorías del árbol")
     parser.add_argument("--categoria", default="", help="la rama elegida a la izquierda (p. ej. «Documentos institucionales › Oficios»)")
