@@ -212,7 +212,7 @@ Kirigami.Dialog {
                             color: tarjeta.elegida ? Diseno.fondoNivel("activo")
                                  : tarjeta.hovered ? Diseno.capa(Diseno.alfaPozo) : "transparent"
                             border.width: tarjeta.elegida ? 2 : 1
-                            border.color: tarjeta.elegida ? Kirigami.Theme.highlightColor : tarjeta.hovered ? Diseno.capa(Diseno.alfaBorde * 1.5) : Diseno.borde
+                            border.color: tarjeta.elegida ? Diseno.colorNivel("activo") : tarjeta.hovered ? Diseno.capa(Diseno.alfaBorde * 1.5) : Diseno.borde
                         }
                         contentItem: ColumnLayout {
                             spacing: Kirigami.Units.smallSpacing / 2

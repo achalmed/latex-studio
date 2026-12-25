@@ -168,7 +168,7 @@ ColumnLayout {
                     spacing: 0
                     RowLayout {
                         Layout.fillWidth: true
-                        QQC2.Label { text: filaFicha.modelData.tipo; font: Kirigami.Theme.smallFont; color: Kirigami.Theme.highlightColor }
+                        QQC2.Label { text: filaFicha.modelData.tipo; font: Kirigami.Theme.smallFont; color: Diseno.colorNivel("activo") }
                         QQC2.Label { Layout.fillWidth: true; text: filaFicha.modelData.clave + (filaFicha.modelData.pagina ? ", p. " + filaFicha.modelData.pagina : "")
                                      font: Kirigami.Theme.smallFont; color: Kirigami.Theme.disabledTextColor; elide: Text.ElideRight }
                         Kirigami.Icon { visible: filaFicha.modelData.verificacion && filaFicha.modelData.verificacion !== "pendiente"; source: "checkmark"

@@ -58,8 +58,8 @@ QQC2.AbstractButton {
         color: raiz.elegida ? EstiloSeleccion.fondo(Kirigami.Theme.backgroundColor, Kirigami.Theme.highlightColor, raiz.hovered ? 0.14 : 0.10)
              : raiz.hovered ? Diseno.capa(Diseno.alfaPozo) : Kirigami.Theme.backgroundColor
         border.width: raiz.elegida || raiz.conFoco ? 2 : 1
-        border.color: raiz.conFoco ? Kirigami.Theme.focusColor : raiz.elegida ? Kirigami.Theme.highlightColor
-                    : raiz.marcada ? Diseno.colorNivel("activo") : raiz.hovered ? Diseno.capa(Diseno.alfaBorde * 1.5) : Diseno.borde
+        border.color: raiz.conFoco || raiz.elegida || raiz.marcada ? Diseno.colorNivel("activo")   // nunca el rojo de un error
+                    : raiz.hovered ? Diseno.capa(Diseno.alfaBorde * 1.5) : Diseno.borde
     }
 
     contentItem: ColumnLayout {
