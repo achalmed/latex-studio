@@ -6,10 +6,10 @@ estado: activo
 <!-- suite:inicio -->
 **Suite `latex_studio`** · objetivo *latex* · estado *activo* · python · interfaz gui
 
-Entorno de escritura científica (QML + Kirigami sobre gui-comun 3.0): detecta los proyectos LaTeX de las carpetas de trabajo (WRITING_DIR, DESPACHO_DIR, la raíz DOCS_ROOT y las que se añadan), los compila con su compilador y su motor (el del marco, latexmk o main.sh; LuaLaTeX + Biber sin declaración), en cola; editor con resaltado, estructura, autocompletado de \ref y \cite, buscar y reemplazar; PDF integrado con pdftoppm y SyncTeX; problemas con causa y acción.
+Entorno de escritura científica (QML + Kirigami sobre gui-comun 4.6): detecta los proyectos LaTeX de las carpetas de trabajo (WRITING_DIR, DESPACHO_DIR, la raíz DOCS_ROOT y las que se añadan), los compila con su compilador y su motor (el del marco, latexmk o main.sh; LuaLaTeX + Biber sin declaración), en cola; editor con resaltado, estructura, autocompletado de \ref y \cite, buscar y reemplazar; PDF integrado con pdftoppm y SyncTeX; problemas con causa y acción.
 
 - Escribe en: archivos · simula por defecto: no
-- Depende de: /usr/bin/python3 con PySide6 del sistema (python3-pyside6.*) y Kirigami (qml6-module-org-kde-kirigami), gui-comun 3.0 (módulo QML GuiComun; QApplication para los diálogos de KDE), script_compilar_latex, poppler-utils (pdftoppm, pdfinfo) y synctex para el visor; latexmk para los proyectos con latexmkrc
+- Depende de: /usr/bin/python3 con PySide6 del sistema (python3-pyside6.*) y Kirigami (qml6-module-org-kde-kirigami), gui-comun 4.6 (módulo QML GuiComun; QApplication para los diálogos de KDE), script_compilar_latex, poppler-utils (pdftoppm, pdfinfo) y synctex para el visor; latexmk para los proyectos con latexmkrc
 - Nota: No compila por su cuenta: cada proyecto con su compilador (el scripts/build.sh de su marco, latexmk si tiene latexmkrc, o script_compilar_latex/main.sh -k); nunca escribe fuentes salvo Ctrl+S en el editor, «Configurar el documento» (Ctrl+Alt+D: solo el preámbulo, tras mostrar la diferencia; lo configurable lo declara el latex-studio.yml del marco) y lo que el marco declara y se confirma (citar un libro nuevo, guardar una ficha tras revisarla, crear un documento nuevo tras revisarlo, Ctrl+N); la ayuda de la IA (Ctrl+Alt+A) solo copia el prompt y pone lo pegado en el editor; no ofrece pdfLaTeX ni XeLaTeX a un proyecto que no los declare (regla 6). Las carpetas de trabajo del usuario van a sus ajustes, nunca al repo.
 
 Comandos:
@@ -20,7 +20,7 @@ main.py --smoke
 ../install.sh
 ```
 
-<sub>Bloque generado desde `suite.yml` por `core/suites.py generar` (2026-11-18); no se edita a mano.</sub>
+<sub>Bloque generado desde `suite.yml` por `core/suites.py generar` (2026-12-25); no se edita a mano.</sub>
 <!-- suite:fin -->
 
 ## Qué es
